@@ -5,6 +5,7 @@ export interface YtVideo {
   readonly title: string;
   readonly description: string;
   readonly published: string;
+  readonly recorded?: string;
   readonly link: string;
   readonly thumbnail: string;
   readonly kind: 'video' | 'short';

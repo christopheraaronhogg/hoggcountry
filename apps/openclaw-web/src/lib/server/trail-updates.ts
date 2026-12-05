@@ -1,5 +1,6 @@
 import { YT_SHORTS_FEED_URL, YT_UPLOADS_FEED_URL } from '../../../../../src/lib/config';
 import { fetchYouTubeRSS, type YtVideo } from './youtube';
+import { attachRecordingDates } from './youtube-recording';
 
 export type SourceType = 'trail_update' | 'youtube_video' | 'youtube_short' | 'post';
 
@@ -25,6 +26,7 @@ export type TrailUpdate = {
   createdAt: string;
   updatedAt: string;
   publishedAt: string | null;
+  recordedAt?: string | null;
 };
 
 type LaravelTrailUpdatesPayload = {
@@ -63,7 +65,7 @@ export function trailUpdatesLimit(searchParams: URLSearchParams): number {
 }
 
 function sortStamp(update: TrailUpdate): string {
-  return String(update.publishedAt || update.createdAt || '');
+  return String(update.recordedAt || update.publishedAt || update.createdAt || '');
 }
 
 function clipText(value: string, max = 240): string {
@@ -95,7 +97,8 @@ function youtubeUpdate(video: YtVideo, kindOverride?: YtVideo['kind']): TrailUpd
     sourceType: isShort ? 'youtube_short' : 'youtube_video',
     createdAt: published,
     updatedAt: published,
-    publishedAt: published
+    publishedAt: published,
+    recordedAt: video.recorded || null
   };
 }
 
@@ -143,12 +146,17 @@ async function fetchYouTubeUpdates(limit: number): Promise<TrailUpdate[]> {
     fetchYouTubeRSS(YT_SHORTS_FEED_URL).catch(() => [])
   ]);
 
+  const [datedUploads, datedShorts] = await Promise.all([
+    attachRecordingDates(uploads, process.env.YOUTUBE_API_KEY),
+    attachRecordingDates(shorts, process.env.YOUTUBE_API_KEY)
+  ]);
+
   const merged = new Map<string, TrailUpdate>();
-  for (const short of shorts) {
+  for (const short of datedShorts) {
     merged.set(short.id, youtubeUpdate(short, 'short'));
   }
 
-  for (const upload of uploads) {
+  for (const upload of datedUploads) {
     if (!merged.has(upload.id)) {
       merged.set(upload.id, youtubeUpdate(upload));
     }

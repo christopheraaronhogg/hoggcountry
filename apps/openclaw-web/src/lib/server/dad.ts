@@ -2,6 +2,7 @@ import { LIVE_TRACKING_URL, YT_SHORTS_FEED_URL, YT_UPLOADS_FEED_URL } from '../.
 import { nearestAtMilepost } from './at-location';
 import { fetchGarminTrack, type GarminFeatureCollection } from './garmin';
 import { fetchYouTubeRSS, type YtVideo } from './youtube';
+import { attachRecordingDates, sortByRecordedThenPublished } from './youtube-recording';
 
 export interface DadStatusCard {
   readonly title: string;
@@ -117,8 +118,9 @@ export async function loadDadVideos(limit = 8): Promise<YtVideo[]> {
     }
   }
 
-  const items = Array.from(merged.values())
-    .sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+  const items = sortByRecordedThenPublished(
+    await attachRecordingDates(Array.from(merged.values()), process.env.YOUTUBE_API_KEY)
+  );
 
   // Only cache a non-empty result so a transient YouTube failure does not
   // pin an empty homepage for the full TTL.
