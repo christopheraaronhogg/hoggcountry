@@ -18,6 +18,8 @@
     "prebuild:content": "node scripts/parse-master-guide.js && node scripts/generate-search-index.js",
     "prebuild:corpus": "node scripts/build-public-corpus.js && node scripts/build-guide-context.js && node scripts/build-kjv-context.js && node scripts/build-proverbs-json.js",
     "build": "npm run build:scout && npm run build:public && npm run build:workspace",
+    "build:cloudflare": "npm run build:cloudflare -w @hoggcountry/scout-web",
+    "deploy:cloudflare": "wrangler deploy --config apps/openclaw-web/wrangler.jsonc",
     "build:netlify": "npm run prebuild:content && npm run build:public && node scripts/generate-asset-manifest.js",
     "build:public": "npm run build -w @hoggcountry/public",
     "build:workspace": "npm run build -w @hoggcountry/workspace",

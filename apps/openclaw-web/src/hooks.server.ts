@@ -7,6 +7,8 @@ import {
   readAuthToken
 } from '$lib/server/auth';
 import { applySecurityHeaders } from '$lib/server/security-headers';
+import { STATIC_SITE } from '$lib/site-mode';
+import { isDisabledOnStaticSite } from '../cloudflare/static-site.js';
 
 const APP_HOST = 'app.hoggcountry.com';
 
@@ -34,6 +36,21 @@ export const handle: Handle = async ({ event, resolve }) => {
     const target = new URL(event.url);
     target.hostname = event.url.hostname.slice(4);
     return new Response(null, { status: 301, headers: { location: target.toString() } });
+  }
+
+  if (STATIC_SITE) {
+    if (isDisabledOnStaticSite(event.url.pathname)) {
+      return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+    }
+
+    event.locals.authToken = null;
+    event.locals.authUser = null;
+    event.locals.betaProfile = null;
+    event.locals.workspaceId = null;
+
+    const response = await resolve(event);
+    applySecurityHeaders(response.headers);
+    return response;
   }
 
   if (event.url.hostname === APP_HOST && event.url.pathname === '/') {

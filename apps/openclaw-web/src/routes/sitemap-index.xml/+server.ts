@@ -1,4 +1,7 @@
 import type { RequestHandler } from './$types';
+import { STATIC_SITE } from '$lib/site-mode';
+
+export const prerender = STATIC_SITE;
 
 export const GET: RequestHandler = async ({ url }) => {
   const body = `<?xml version="1.0" encoding="UTF-8" ?>

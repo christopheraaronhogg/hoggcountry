@@ -10,6 +10,7 @@
 // The one place to correct the start date. The app stores use 2026-03-01;
 // CLAUDE.md references "Feb 2026" — confirm against Dad's actual first fix.
 import { DAD_HIKE_COMPLETED_ON } from '../dad-hike.ts';
+import { loadBundledTrailFacts } from './trail-facts';
 export const HIKE_START_DATE = '2026-03-01';
 
 export interface JourneyLandmark {
@@ -274,7 +275,7 @@ export function buildJourney(input: BuildJourneyInput): JourneyData {
 // preview summary on any failure so the homepage always renders.
 export async function loadJourneySummary(): Promise<JourneySummary> {
   // Completion no longer depends on Garmin availability or a post-hike fix.
-  const { facts } = await import('../../../../../src/data/trailFacts');
+  const facts = loadBundledTrailFacts();
   if (DAD_HIKE_COMPLETED_ON) {
     return buildJourney({
       completedOn: DAD_HIKE_COMPLETED_ON,
@@ -287,10 +288,7 @@ export async function loadJourneySummary(): Promise<JourneySummary> {
     }).summary;
   }
   try {
-    const [{ loadDadTrack }, { facts }] = await Promise.all([
-      import('$lib/server/dad'),
-      import('../../../../../src/data/trailFacts')
-    ]);
+    const { loadDadTrack } = await import('$lib/server/dad');
     const track = await loadDadTrack();
     const props = (track.properties ?? {}) as {
       source?: string;

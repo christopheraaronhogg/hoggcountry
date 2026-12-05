@@ -1,6 +1,11 @@
 import { error } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import type { EntryGenerator, PageServerLoad } from './$types';
 import { loadGuideBySlug, loadGuideIndex } from '$lib/server/guide';
+
+export const entries: EntryGenerator = async () => {
+  const chapters = await loadGuideIndex();
+  return chapters.map((chapter) => ({ slug: chapter.slug }));
+};
 
 export const load: PageServerLoad = async ({ params }) => {
   const [entry, chapters] = await Promise.all([loadGuideBySlug(params.slug), loadGuideIndex()]);

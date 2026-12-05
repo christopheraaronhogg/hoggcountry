@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { Readable } from 'node:stream';
 import { error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { STATIC_SITE } from '$lib/site-mode';
 
 // Fallback for assets that still live in the legacy Astro public/ dir
 // (game build, KJV corpus, field-guide PDF, og banner, etc.). Rest routes
@@ -12,7 +13,7 @@ import type { RequestHandler } from './$types';
 // duplicating ~20MB of binaries into apps/openclaw-web/static during the
 // migration; move files into static/ (or retire them) to take them off
 // this path.
-const PUBLIC_ROOT = resolvePublicRoot();
+let publicRoot: string | null | undefined;
 
 function resolvePublicRoot(): string | null {
   const candidates = [
@@ -61,6 +62,9 @@ const IMMUTABLE_PREFIXES = ['/game/assets/', '/fonts/'];
 const BLOCKED = new Set(['sw.js']);
 
 export const GET: RequestHandler = async ({ params, url }) => {
+  if (STATIC_SITE) throw error(404, 'Not found');
+  publicRoot ??= resolvePublicRoot();
+  const PUBLIC_ROOT = publicRoot;
   if (!PUBLIC_ROOT) throw error(404, 'Not found');
 
   const requested = params.legacyPublic ?? '';
