@@ -4,6 +4,7 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import { initSpacetimeProvider } from '$lib/spacetime';
+  import { STATIC_SITE } from '$lib/site-mode';
   import WaitlistSignup from '$lib/components/WaitlistSignup.svelte';
   import type { LayoutData } from './$types';
 
@@ -26,8 +27,12 @@
     { href: '/trail', label: 'Trail Hub', external: false },
     { href: '/tools', label: 'Trail Tools', external: false },
     { href: '/tools/character', label: 'My Profile', external: false },
-    { href: '/videohogg', label: 'VideoHogg', external: false },
-    { href: '/login', label: 'Account', external: false }
+    ...(STATIC_SITE
+      ? []
+      : [
+          { href: '/videohogg', label: 'VideoHogg', external: false },
+          { href: '/login', label: 'Account', external: false }
+        ])
   ];
 
   function closeTools() {
@@ -82,7 +87,7 @@
   }
 
   if (browser) {
-    initSpacetimeProvider();
+    if (!STATIC_SITE) initSpacetimeProvider();
     syncServiceWorker();
     $effect(() => {
       updateGuideHeaderState();
@@ -269,17 +274,19 @@
             <span class="store-status-pill">Google Play · not live yet</span>
           </div>
 
-          <div class="footer-waitlist home-waitlist">
-            <p class="footer-waitlist-title">The waitlist is the only line open today</p>
-            <WaitlistSignup source="homepage-launch" compact={false} />
-            <p class="home-footer-note">
-              We'll email you the moment the store listings are ready.
-            </p>
-          </div>
+          {#if !STATIC_SITE}
+            <div class="footer-waitlist home-waitlist">
+              <p class="footer-waitlist-title">The waitlist is the only line open today</p>
+              <WaitlistSignup source="homepage-launch" compact={false} />
+              <p class="home-footer-note">
+                We'll email you the moment the store listings are ready.
+              </p>
+            </div>
+          {/if}
 
           <div class="footer-rule"></div>
         </div>
-      {:else}
+      {:else if !STATIC_SITE}
         <div class="footer-waitlist">
           <p class="footer-waitlist-title">Get the Scout app the day it drops</p>
           <WaitlistSignup source="footer" compact />

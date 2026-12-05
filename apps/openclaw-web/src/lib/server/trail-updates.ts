@@ -1,6 +1,8 @@
 import { YT_SHORTS_FEED_URL, YT_UPLOADS_FEED_URL } from '../../../../../src/lib/config';
 import { fetchYouTubeRSS, type YtVideo } from './youtube';
 import { attachRecordingDates } from './youtube-recording';
+import { STATIC_SITE } from '$lib/site-mode';
+import exportedTrailUpdates from '$lib/data/trail-updates.json';
 
 export type SourceType = 'trail_update' | 'youtube_video' | 'youtube_short' | 'post';
 
@@ -38,7 +40,7 @@ type LaravelTrailUpdatesPayload = {
 
 export type PublicTrailUpdatesPayload = {
   updates: TrailUpdate[];
-  source: 'laravel-storage' | 'youtube-fallback';
+  source: 'laravel-storage' | 'site-export' | 'youtube-fallback';
   youtube: boolean;
 };
 
@@ -119,7 +121,13 @@ function mergeUpdates(remote: TrailUpdate[], youtube: TrailUpdate[], limit: numb
     .slice(0, limit);
 }
 
+function bundledTrailUpdates(limit: number): TrailUpdate[] {
+  return (exportedTrailUpdates.updates as TrailUpdate[]).slice(0, limit);
+}
+
 async function fetchLaravelUpdates(apiBase: string, limit: number): Promise<TrailUpdate[]> {
+  if (STATIC_SITE) return bundledTrailUpdates(limit);
+
   const url = new URL(`${apiBase}/trail-updates`);
   url.searchParams.set('limit', String(limit));
 
@@ -176,7 +184,7 @@ export async function loadPublicTrailUpdates(requestOrigin: string, limit: numbe
 
   return {
     updates,
-    source: remote.length > 0 ? 'laravel-storage' : 'youtube-fallback',
+    source: remote.length > 0 ? (STATIC_SITE ? 'site-export' : 'laravel-storage') : 'youtube-fallback',
     youtube: youtube.length > 0
   };
 }

@@ -227,11 +227,13 @@ export async function loadBlogEntryBySlug(slug: string): Promise<PublicContentEn
   const normalized = normalizeSlug(slug, 'md');
   if (!normalized) return null;
 
-  for (const extension of ['md', 'mdx'] as const) {
-    try {
-      return await loadContentFile('blog', normalized.replace(/\.md$/u, `.${extension}`));
-    } catch {
-      // Try the other supported extension.
+  for (const collection of ['blog', 'posts'] as const) {
+    for (const extension of ['md', 'mdx'] as const) {
+      try {
+        return await loadContentFile(collection, normalized.replace(/\.md$/u, `.${extension}`));
+      } catch {
+        // Try the next collection or extension.
+      }
     }
   }
 

@@ -56,7 +56,7 @@
         <h2>What's Next</h2>
         <p>
           Springer to Katahdin — complete. Revisit the journey through the <a href="/">trail log</a>, explore the
-          <a href="/guide">Field Guide</a>, or open <a href="/app">Scout</a>.
+          <a href="/guide">Field Guide</a>, or read about <a href="/scout">Scout</a>.
         </p>
       </section>
     </div>

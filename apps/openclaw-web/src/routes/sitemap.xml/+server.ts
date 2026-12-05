@@ -1,4 +1,7 @@
 import type { RequestHandler } from './$types';
+import { STATIC_SITE } from '$lib/site-mode';
+
+export const prerender = STATIC_SITE;
 import { loadPublicUrls } from '$lib/server/public-content';
 
 function escapeXml(value: string): string {

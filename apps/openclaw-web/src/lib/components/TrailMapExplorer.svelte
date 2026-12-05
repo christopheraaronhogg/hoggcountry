@@ -1,6 +1,7 @@
 <script lang="ts">
   import { DAD_HIKE_COMPLETED_ON, DAD_HIKE_FINISH_LABEL, DAD_HIKE_COMPLETION_LABEL } from '../dad-hike';
   import { onDestroy, onMount } from 'svelte';
+  import { STATIC_SITE } from '../site-mode';
   import 'leaflet/dist/leaflet.css';
   // Relative import (not $lib) so the legacy Astro site can mount this
   // component cross-tree until the Forge cutover retires that build.
@@ -1173,7 +1174,11 @@
     errorMessage = '';
 
     try {
-      const response = await fetch(`${endpoint}${endpoint.includes('?') ? '&' : '?'}limit=1600`, {
+      const packUrl =
+        STATIC_SITE && endpoint === '/track/map-pack'
+          ? '/track/map-pack.json'
+          : `${endpoint}${endpoint.includes('?') ? '&' : '?'}limit=1600`;
+      const response = await fetch(packUrl, {
         headers: { Accept: 'application/json' },
         cache: 'no-store'
       });
@@ -1845,7 +1850,7 @@
           <div class="action-links">
             {#if appMode}
               <a href={`/app/scout?prompt=${encodeURIComponent(scoutPrompt)}`}>Ask Scout</a>
-            {:else}
+            {:else if !STATIC_SITE}
               <a href="/app/map">Open in Scout</a>
             {/if}
             <a class="ghost" href="/updates">Latest update</a>

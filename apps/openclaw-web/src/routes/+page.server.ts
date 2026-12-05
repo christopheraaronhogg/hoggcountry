@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+export const prerender = false;
 import { loadDadVideos } from '$lib/server/dad';
 import { loadJourneySummary } from '$lib/server/journey';
 import { isEnabled } from '../../../../src/lib/features';

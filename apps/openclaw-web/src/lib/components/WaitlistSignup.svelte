@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { STATIC_SITE } from '$lib/site-mode';
   interface Props {
     source?: string;
     compact?: boolean;
@@ -40,6 +41,7 @@
   }
 </script>
 
+{#if !STATIC_SITE}
 <div class="waitlist" class:compact>
   {#if done}
     <p class="waitlist-done" role="status">
@@ -72,6 +74,7 @@
     {/if}
   {/if}
 </div>
+{/if}
 
 <style>
   .waitlist {
