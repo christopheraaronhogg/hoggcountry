@@ -10,7 +10,7 @@
     "check": "svelte-kit sync",
     "start:node": "SCOUT_WORKSPACE_DATA_DIR=$(node -p \"require('path').resolve(require('path').dirname(process.env.npm_package_json), '../../backend/storage/app/scout-workspaces')\") HOST=${HOST:-127.0.0.1} PORT=${PORT:-3000} node build",
     "spacetime:generate": "spacetime generate --lang typescript --out-dir src/lib/module_bindings --module-path spacetimedb",
-    "build:cloudflare": "SCOUT_WEB_ADAPTER=cloudflare VITE_HOGG_SITE_MODE=static svelte-kit sync && SCOUT_WEB_ADAPTER=cloudflare VITE_HOGG_SITE_MODE=static vite build && node cloudflare/finish-build.mjs",
+    "build:cloudflare": "SCOUT_WEB_ADAPTER=cloudflare VITE_HOGG_SITE_MODE=static svelte-kit sync && SCOUT_WEB_ADAPTER=cloudflare VITE_HOGG_SITE_MODE=static vite build && node --experimental-strip-types cloudflare/finish-build.mjs",
     "preview:cloudflare": "wrangler dev"
   },
   "dependencies": {

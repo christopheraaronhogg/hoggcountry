@@ -1,6 +1,7 @@
-import { cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applySecurityHeaders } from '../src/lib/server/security-headers.ts';
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputDir = path.join(appDir, '.svelte-kit', 'cloudflare');
@@ -20,6 +21,13 @@ for (const entry of readdirSync(legacyPublicDir)) {
 writeFileSync(
   path.join(outputDir, '_redirects'),
   ['/dad /  308', '/dad/videos /videos 308', '/dad/map /at-map 302', '/track /at-map 302', ''].join('\n')
+);
+
+const securityHeaders = new Headers();
+applySecurityHeaders(securityHeaders, {});
+appendFileSync(
+  path.join(outputDir, '_headers'),
+  ['', '/*', ...[...securityHeaders].map(([name, value]) => `  ${name}: ${value}`), ''].join('\n')
 );
 
 console.log(`Cloudflare build finished in ${outputDir}`);

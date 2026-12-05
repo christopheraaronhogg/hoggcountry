@@ -1,9 +1,11 @@
 import type { PageServerLoad } from './$types';
-export const prerender = false;
 import { loadDadVideos } from '$lib/server/dad';
+import { STATIC_SITE } from '$lib/site-mode';
 
-export const load: PageServerLoad = async () => {
-  return {
-    videos: await loadDadVideos(18)
-  };
+export const prerender = false;
+
+export const load: PageServerLoad = async ({ setHeaders }) => {
+  const videos = await loadDadVideos(18);
+  if (STATIC_SITE) setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=600' });
+  return { videos };
 };

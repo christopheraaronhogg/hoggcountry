@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,7 +37,13 @@ function safeId(id) {
 }
 
 async function download(url, targetDir, baseName, report) {
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (error) {
+    report.failed.push(`${url} -> ${error instanceof Error ? error.message : error}`);
+    return null;
+  }
   if (!response.ok) {
     report.failed.push(`${url} -> HTTP ${response.status}`);
     return null;
@@ -68,6 +74,7 @@ async function main() {
   if (!Array.isArray(updates)) throw new Error('Trail updates API returned no updates array.');
 
   const report = { bytes: 0, failed: [], tooLarge: [] };
+  await rm(mediaRoot, { recursive: true, force: true });
   const exported = [];
 
   for (const update of updates) {

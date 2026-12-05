@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { STATIC_SITE } from '$lib/site-mode';
+  import { STATIC_SITE } from '../site-mode';
   interface Props {
     source?: string;
     compact?: boolean;
