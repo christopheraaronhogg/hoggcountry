@@ -14,6 +14,10 @@
     return video.kind === 'short' || video.link.includes('/shorts/');
   }
 
+  function videoDate(video: PageData['videos'][number]): string {
+    return video.recorded ? `Filmed ${formatDate(video.recorded)}` : formatDate(video.published);
+  }
+
   function formatDate(value: string): string {
     if (!value) return 'Recent upload';
     const parsed = new Date(value);
@@ -41,9 +45,9 @@
         <p class="videos-status">{data.videos.length ? `${data.videos.length} recent uploads` : 'Feed temporarily unavailable'}</p>
       </div>
       <h1>Hogg Country on the Appalachian Trail.</h1>
-      <p class="lede">Latest trail videos and Shorts, newest first.</p>
+      <p class="lede">Trail videos and Shorts, newest footage first.</p>
       <div class="videos-hero__actions">
-        {#if featuredVideo}<a href={`#video-${featuredVideo.id}`} class="hero-button hero-button--primary">Latest upload</a>{/if}
+        {#if featuredVideo}<a href={`#video-${featuredVideo.id}`} class="hero-button hero-button--primary">Watch the newest</a>{/if}
         <a href={channelUrl} target="_blank" rel="noopener noreferrer" class="hero-button hero-button--secondary">YouTube channel</a>
       </div>
     </div>
@@ -63,7 +67,7 @@
           <YouTubeEmbed id={featuredVideo.id} title={featuredVideo.title} aspect={isShort(featuredVideo) ? '9-16' : '16-9'} />
         </div>
         <div class="featured-card__copy">
-          <p class="featured-meta">{isShort(featuredVideo) ? 'YouTube Short' : 'YouTube Video'} • {formatDate(featuredVideo.published)}</p>
+          <p class="featured-meta">{isShort(featuredVideo) ? 'YouTube Short' : 'YouTube Video'} • {videoDate(featuredVideo)}</p>
           <h3>{featuredVideo.title}</h3>
           {#if clipText(featuredVideo.description, 280)}
             <p class="featured-description">{clipText(featuredVideo.description, 280)}</p>
@@ -94,7 +98,7 @@
               <span class="video-card__play">▶ Watch</span>
             </a>
             <div class="video-card__copy">
-              <p class="video-card__meta">{formatDate(video.published)}</p>
+              <p class="video-card__meta">{videoDate(video)}</p>
               <h3>{video.title}</h3>
               {#if clipText(video.description, 110)}<p>{clipText(video.description, 110)}</p>{/if}
             </div>
@@ -128,7 +132,7 @@
                 <span class="short-card__badge">Short</span>
               </span>
               <span class="short-card__title">{video.title}</span>
-              <span class="short-card__date">{formatDate(video.published)}</span>
+              <span class="short-card__date">{videoDate(video)}</span>
             </a>
           </li>
         {/each}
