@@ -4,9 +4,12 @@ export interface RecordingDatedVideo {
   readonly recorded?: string;
 }
 
-type FetchLike = (input: string) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
+type FetchLike = (input: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; json(): Promise<unknown> }>;
 
 const RECORDING_CACHE_TTL_MS = 30 * 60 * 1000;
+const FAILURE_BACKOFF_MS = 5 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 5000;
+let failedAtMs: number | null = null;
 const VIDEOS_PER_REQUEST = 50;
 const recordingCache = new Map<string, { recorded: string; ts: number }>();
 
@@ -42,6 +45,7 @@ export function parseRecordingDates(payload: unknown): Map<string, string> {
 
 export function clearRecordingDateCache(): void {
   recordingCache.clear();
+  failedAtMs = null;
 }
 
 export async function attachRecordingDates<T extends RecordingDatedVideo>(
@@ -52,6 +56,7 @@ export async function attachRecordingDates<T extends RecordingDatedVideo>(
 ): Promise<T[]> {
   const key = apiKey?.trim();
   if (!key || videos.length === 0) return [...videos];
+  const backingOff = failedAtMs !== null && nowMs - failedAtMs < FAILURE_BACKOFF_MS;
 
   const missing = [
     ...new Set(
@@ -64,22 +69,31 @@ export async function attachRecordingDates<T extends RecordingDatedVideo>(
     )
   ];
 
-  for (let index = 0; index < missing.length; index += VIDEOS_PER_REQUEST) {
+  for (let index = 0; !backingOff && index < missing.length; index += VIDEOS_PER_REQUEST) {
     const batch = missing.slice(index, index + VIDEOS_PER_REQUEST);
     const url = new URL('https://www.googleapis.com/youtube/v3/videos');
     url.searchParams.set('part', 'recordingDetails');
     url.searchParams.set('id', batch.join(','));
     url.searchParams.set('key', key);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      const response = await fetcher(url.toString());
-      if (!response.ok) continue;
+      const response = await fetcher(url.toString(), { signal: controller.signal });
+      if (!response.ok) {
+        failedAtMs = nowMs;
+        break;
+      }
       const dates = parseRecordingDates(await response.json());
+      failedAtMs = null;
       for (const id of batch) {
         recordingCache.set(id, { recorded: dates.get(id) ?? '', ts: nowMs });
       }
     } catch {
-      continue;
+      failedAtMs = nowMs;
+      break;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 

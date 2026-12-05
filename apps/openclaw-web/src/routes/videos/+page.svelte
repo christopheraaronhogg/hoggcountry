@@ -47,7 +47,7 @@
       <h1>Hogg Country on the Appalachian Trail.</h1>
       <p class="lede">Trail videos and Shorts, newest footage first.</p>
       <div class="videos-hero__actions">
-        {#if featuredVideo}<a href={`#video-${featuredVideo.id}`} class="hero-button hero-button--primary">Latest upload</a>{/if}
+        {#if featuredVideo}<a href={`#video-${featuredVideo.id}`} class="hero-button hero-button--primary">Watch the newest</a>{/if}
         <a href={channelUrl} target="_blank" rel="noopener noreferrer" class="hero-button hero-button--secondary">YouTube channel</a>
       </div>
     </div>

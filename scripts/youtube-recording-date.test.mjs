@@ -70,3 +70,27 @@ test('unparseable recording dates are ignored', () => {
   const dates = parseRecordingDates({ items: [{ id: 'a', recordingDetails: { recordingDate: 'soon' } }] });
   assert.equal(dates.get('a'), '');
 });
+
+test('after a failed lookup the API is not called again for five minutes', async () => {
+  let calls = 0;
+  const failing = async () => {
+    calls += 1;
+    return { ok: false, json: async () => ({}) };
+  };
+
+  await attachRecordingDates([fillIn], 'key', failing, 0);
+  await attachRecordingDates([fillIn], 'key', failing, 60_000);
+  assert.equal(calls, 1);
+
+  await attachRecordingDates([fillIn], 'key', failing, 6 * 60_000);
+  assert.equal(calls, 2);
+});
+
+test('the lookup is aborted if YouTube hangs', async () => {
+  let signal;
+  await attachRecordingDates([fillIn], 'key', async (_url, init) => {
+    signal = init?.signal;
+    return { ok: true, json: async () => ({ items: [] }) };
+  });
+  assert.ok(signal instanceof AbortSignal);
+});

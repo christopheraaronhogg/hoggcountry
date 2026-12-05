@@ -13,6 +13,7 @@
     thumbnailUrl?: string;
     externalUrl?: string;
     publishedAt?: string;
+    recordedAt?: string | null;
     createdAt?: string;
     location?: string;
     trailMile?: string | number;
@@ -87,7 +88,7 @@
   }
 
   function metaBits(update: TrailUpdate): string[] {
-    const bits = [formatDate(update.publishedAt || update.createdAt)];
+    const bits = [formatDate(update.recordedAt || update.publishedAt || update.createdAt)];
     if (update.sourceLabel) bits.unshift(update.sourceLabel);
     if (update.location) bits.push(update.location);
     if (update.trailMile) bits.push(`Mile ${update.trailMile}`);
