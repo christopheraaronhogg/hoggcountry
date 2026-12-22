@@ -2337,7 +2337,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 56</span></footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 57</span></footer>
 </main>
 <script>
 "use strict";
@@ -2346,7 +2346,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 56;
+var GAME_REVISION = 57;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -7554,6 +7554,7 @@ function addScore(n){
     Sound.extra(); syncLives();
     floater(G.player.x,G.player.y-1,"EXTRA HIKER!","#22c55e",1.2);
   }
+  autoSaveProgress(false);
 }
 
 /* ---------- critter brains ---------- */
@@ -8985,7 +8986,7 @@ function newRunId(){ return Date.now().toString(36)+"-"+Math.floor(Math.random()
 var checkpoint=(function(){
   try{
     var c=JSON.parse(storeGet(SAVE_KEY)||"null");
-    if(c && c.level>=2 && c.level<=THEMES.length && c.score>=0 && c.lives>=1){
+    if(c && c.level>=1 && c.level<=THEMES.length && c.score>=0 && c.lives>=1){
       /* an older save over the cap loads clamped to it —
          kept, never wiped, just never shown past 219,700 */
       return { level:Math.floor(c.level), score:clampPlayerScore(c.score),
@@ -8995,7 +8996,7 @@ var checkpoint=(function(){
   }catch(e){}
   return null;
 })();
-function saveCheckpoint(nextLevel){
+function saveCheckpoint(nextLevel,quiet){
   /* never walk a save point backwards */
   if(checkpoint && nextLevel<checkpoint.level) return;
   checkpoint={
@@ -9007,8 +9008,28 @@ function saveCheckpoint(nextLevel){
     runId:G.runId||(G.runId=newRunId())
   };
   storeSet(SAVE_KEY,JSON.stringify(checkpoint));
-  refreshSplash();
+  if(!quiet) refreshSplash();
 }
+/* Progress saves itself as you hike, not just when a
+   section clears. If the game blows up mid-section — a
+   frozen tab, a dead battery, the browser reloading the
+   page — the save point is right where you were, score
+   and all, instead of all the way back at Springer.
+   Throttled, because blazes come fast. */
+var lastAutoSave=0;
+function autoSaveProgress(force){
+  if(G.summited) return;
+  if(G.state!=="playing" && G.state!=="ready" && G.state!=="paused") return;
+  if(G.level<=1 && G.score<=0) return;
+  var now=Date.now();
+  if(!force && now-lastAutoSave<800) return;
+  lastAutoSave=now;
+  saveCheckpoint(G.level,true);
+}
+window.addEventListener("pagehide",function(){ autoSaveProgress(true); });
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) autoSaveProgress(true);
+});
 function clearCheckpoint(){
   checkpoint=null;
   storeDrop(SAVE_KEY);
@@ -9040,7 +9061,7 @@ var boardScores=(function(){
   }catch(e){}
   return [];
 })();
-var lastSavedRunId=null, lastTrailName="";
+var lastSavedRunId=null, lastTrailName="", lastScoreSaveAt=0;
 function scorePlace(s){
   if(s.summited) return "Katahdin · thru-hiker";
   var lvl=Math.min(Math.max(1,s.level||1),THEMES.length);
@@ -9091,6 +9112,9 @@ function prepareScoreEntry(){
   if(!scoreQualifies()){ box.hidden=true; return; }
   box.hidden=false;
   $("ov-score-row").hidden=false;
+  $("ov-name").disabled=false;
+  var saveBtn=$("ov-save-score");
+  saveBtn.disabled=false; saveBtn.textContent="Save score";
   var note=$("ov-score-note");
   note.className="score-entry-note";
   note.textContent=fmt(G.score)+" points gets you on the board — under Hogg Country, naturally.";
@@ -9117,7 +9141,14 @@ function saveBoardScore(){
   renderScoreboard();
   var rank=0;
   boardScores.forEach(function(s,i){ if(s.runId===G.runId) rank=i+2; });
-  $("ov-score-row").hidden=true;
+  /* the row stays put, disabled — hiding it would shift
+     the big button up under the very tap that saved the
+     score, and that tap's trailing click would start a
+     new game at Springer */
+  $("ov-name").disabled=true;
+  var saveBtn=$("ov-save-score");
+  saveBtn.disabled=true; saveBtn.textContent="Saved \u2713";
+  lastScoreSaveAt=Date.now();
   note.className="score-entry-note done";
   note.textContent = rank
     ? "✓ You're #"+rank+" all-time, "+name+". Hogg Country is still up top — he did walk the thing."
@@ -9986,6 +10017,7 @@ function pickHostelBreak(){
   return pauseHostel;
 }
 function showOverlay(mode){
+  refreshSplash();
   var ov=$("overlay");
   ov.hidden=false;
   syncCardUp();
@@ -10113,6 +10145,7 @@ function setAlt(label,handler){
 }
 onTap($("ov-alt"),function(){ if(ovAltHandler) ovAltHandler(); });
 function askRestartFromSpringer(){
+  if(Date.now()-lastScoreSaveAt<700) return;
   if(!checkpoint){ startGame(); lockForPlay(); return; }
   var th=THEMES[checkpoint.level-1];
   $("ov-btn").hidden=true;
@@ -10929,6 +10962,10 @@ function settlePlayView(){
   window.scrollBy(0, Math.min(need, board.top-4));
 }
 function overlayAction(){
+  /* the trailing click of the tap that just saved a score
+     is not a second decision — never let it restart the
+     hike */
+  if(Date.now()-lastScoreSaveAt<700) return;
   var mode=$("overlay").dataset.mode||"menu";
   if(!$("ov-confirm").hidden) return;      /* a wipe is being decided */
   if(mode==="paused") togglePause();
@@ -11160,11 +11197,16 @@ function loop(now){
       fitCanvas();
     }
   }
-  update(dt);
-  /* behind an intermission the maze is covered anyway —
-     don't spend a weak phone's strength redrawing it */
-  if(G.state!=="cutscene") drawFrame();
+  /* queue the next frame first, and never let one bad
+     frame kill the loop — a frozen board reads as the
+     game blowing up, and nobody should lose a hike to it */
   requestAnimationFrame(loop);
+  try{
+    update(dt);
+    /* behind an intermission the maze is covered anyway —
+       don't spend a weak phone's strength redrawing it */
+    if(G.state!=="cutscene") drawFrame();
+  }catch(err){ /* next frame, keep hiking */ }
 }
 requestAnimationFrame(loop);
 </script>
