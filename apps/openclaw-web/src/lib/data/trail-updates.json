@@ -1,4 +1,40 @@
 {
-  "exportedAt": null,
-  "updates": []
+  "exportedAt": "2026-12-22T19:27:57.452Z",
+  "updates": [
+    {
+      "id": "20260905135013-zmoabv",
+      "title": "Journey complete",
+      "body": "2198 miles complete.  Katahdin summited.  By God’s grace!",
+      "location": "Katahdin",
+      "trailMile": "2197.9",
+      "status": "published",
+      "featured": false,
+      "mediaKey": "tu_cyjvlktifantfwj4rsjmcgd8.png",
+      "mediaName": "69B54753-3367-4FC9-81D4-7753F75DB313.png",
+      "mediaType": "image/png",
+      "mediaSize": 2851458,
+      "mediaUrl": "/trail-updates/20260905135013-zmoabv/media.png",
+      "thumbnailUrl": "/trail-updates/20260905135013-zmoabv/thumbnail.webp",
+      "previewUrl": "/trail-updates/20260905135013-zmoabv/preview.webp",
+      "mediaVariants": {
+        "thumbnail": {
+          "url": "/trail-updates/20260905135013-zmoabv/thumbnail.webp",
+          "type": "image/webp",
+          "width": 640,
+          "height": 826,
+          "size": 107234
+        },
+        "preview": {
+          "url": "/trail-updates/20260905135013-zmoabv/preview.webp",
+          "type": "image/webp",
+          "width": 1104,
+          "height": 1424,
+          "size": 301684
+        }
+      },
+      "createdAt": "2026-09-05T13:50:13.463400Z",
+      "updatedAt": "2026-09-05T13:50:13.463400Z",
+      "publishedAt": "2026-09-05T13:50:13.463400Z"
+    }
+  ]
 }

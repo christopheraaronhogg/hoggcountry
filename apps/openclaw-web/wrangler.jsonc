@@ -2,6 +2,7 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "hoggcountry",
   "main": ".svelte-kit/cloudflare/_worker.js",
+  "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
@@ -11,5 +12,9 @@
   "vars": {
     "HOGGCOUNTRY_RUNTIME": "cloudflare"
   },
+  "routes": [
+    { "pattern": "hoggcountry.com", "custom_domain": true },
+    { "pattern": "www.hoggcountry.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }
