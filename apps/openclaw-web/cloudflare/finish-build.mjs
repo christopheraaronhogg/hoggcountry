@@ -18,9 +18,6 @@ for (const entry of readdirSync(legacyPublicDir)) {
   cpSync(path.join(legacyPublicDir, entry), target, { recursive: true });
 }
 
-const GAME_REDIRECT_URL =
-  'https://muse.ai/s/trail-hiker-game-mf7fupyusuxi/WZWi2EORFXatrr-6bYlUMaXQGamZy87kafqKTJ2dr_s';
-
 writeFileSync(
   path.join(outputDir, '_redirects'),
   [
@@ -28,8 +25,6 @@ writeFileSync(
     '/dad/videos /videos 308',
     '/dad/map /at-map 302',
     '/track /at-map 302',
-    `/game ${GAME_REDIRECT_URL} 301`,
-    `/game/ ${GAME_REDIRECT_URL} 301`,
     ''
   ].join('\n')
 );

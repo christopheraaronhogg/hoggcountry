@@ -11,8 +11,6 @@ import { STATIC_SITE } from '$lib/site-mode';
 import { isDisabledOnStaticSite } from '../cloudflare/static-site.js';
 
 const APP_HOST = 'app.hoggcountry.com';
-const GAME_REDIRECT_URL =
-  'https://muse.ai/s/trail-hiker-game-mf7fupyusuxi/WZWi2EORFXatrr-6bYlUMaXQGamZy87kafqKTJ2dr_s';
 
 // Owner allowlist for the paid LLM lanes (/app-api/claw/*, /app-api/scout/*),
 // which spend the node app's OpenAI/opencode key. Mirrors the Laravel
@@ -33,19 +31,6 @@ function isPaidLlmLane(pathname: string): boolean {
 }
 
 export const handle: Handle = async ({ event, resolve }) => {
-  if (
-    (event.request.method === 'GET' || event.request.method === 'HEAD') &&
-    (event.url.pathname === '/game' || event.url.pathname === '/game/')
-  ) {
-    return new Response(null, {
-      status: 301,
-      headers: {
-        location: GAME_REDIRECT_URL,
-        'cache-control': 'public, max-age=3600'
-      }
-    });
-  }
-
   // Canonical host: www resolves to the apex after the Forge cutover.
   if (event.url.hostname.startsWith('www.')) {
     const target = new URL(event.url);
