@@ -493,8 +493,11 @@ window.TrailView = (function(){
     display:block; width:100%; aspect-ratio:19/21; touch-action:none;
     -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
   }
+  /* READY? / SECTION DONE! sit in the upper third now,
+     not near the middle — Jimmy found the banner a little
+     low over the playing board */
   .banner{
-    position:absolute; left:0; right:0; top:44%; transform:translateY(-50%);
+    position:absolute; left:0; right:0; top:34%; transform:translateY(-50%);
     text-align:center; pointer-events:none; z-index:3; padding:0 12px;
     opacity:0; transition:opacity .18s ease;
   }
@@ -510,20 +513,36 @@ window.TrailView = (function(){
     display:block; font-family:"Barlow",sans-serif; font-size:13.5px; font-weight:700;
     letter-spacing:.06em; color:#e85d04; margin-top:4px; text-transform:uppercase;
   }
-  /* who just joined, and how far a friend hiked with Hogg Country */
+  /* who just joined, and how far a friend hiked with Hogg
+     Country. The notice lives on the board frame, not in
+     the board, and rides just above the frame's top edge —
+     over the journey track and sign for its few seconds,
+     clear of the maze entirely. Sideways and on desktop
+     the board fills the full height beside its rail, so
+     above the frame would be off the top of the screen;
+     there it tucks just inside the board's top edge. */
   .trail-notice{
-    position:absolute; left:50%; top:10px; transform:translate(-50%,-8px);
-    z-index:3; pointer-events:none; width:max-content; max-width:calc(100% - 20px);
+    position:absolute; left:50%; top:-6px; transform:translate(-50%,calc(-100% - 8px));
+    z-index:20; pointer-events:none; width:max-content; max-width:calc(100% - 20px);
     background:rgba(255,255,255,.97); color:var(--navy);
     border:2px solid var(--sun); border-radius:999px;
     padding:7px 16px 8px; font-size:13.5px; font-weight:700; line-height:1.25;
     text-align:center; box-shadow:0 8px 22px rgba(18,58,109,.3);
     opacity:0; transition:opacity .25s ease, transform .25s ease;
   }
-  .trail-notice.show{ opacity:1; transform:translate(-50%,0); }
+  .trail-notice.show{ opacity:1; transform:translate(-50%,-100%); }
+  html.land .trail-notice, html.desktop .trail-notice{
+    top:6px; transform:translate(-50%,-8px);
+  }
+  html.land .trail-notice.show, html.desktop .trail-notice.show{
+    transform:translate(-50%,0);
+  }
   .trail-notice b{ color:#e85d04; }
   @media (max-width:520px){ .trail-notice{ font-size:12.5px; padding:6px 12px 7px; } }
-  @media (prefers-reduced-motion: reduce){ .trail-notice{ transition:opacity .25s ease; transform:translate(-50%,0); } }
+  @media (prefers-reduced-motion: reduce){
+    .trail-notice{ transition:opacity .25s ease; transform:translate(-50%,-100%); }
+    html.land .trail-notice, html.desktop .trail-notice{ transform:translate(-50%,0); }
+  }
 
   /* ---------- Ramdino, trail announcer ----------
      Text bubbles only — no voice. He pops in at the
@@ -596,7 +615,9 @@ window.TrailView = (function(){
     opacity:0; visibility:hidden; transform:translateY(6px);
     transition:opacity .25s ease, transform .25s ease, visibility .25s;
   }
-  .ramdino-guest.show{ opacity:1; visibility:visible; transform:translateY(0); }
+  /* shown 6px higher than its slot, so it clears the top
+     of the board with room to spare */
+  .ramdino-guest.show{ opacity:1; visibility:visible; transform:translateY(-6px); }
   .ramdino-guest .ramdino-face{ width:40px; height:44px; border-radius:14px; border-width:2.5px; }
   .ramdino-guest .ramdino-face canvas{ width:36px; height:41px; }
   .ramdino-guest .ramdino-bubble{ border-width:2.5px; border-radius:14px; padding:5px 11px 6px; }
@@ -613,8 +634,8 @@ window.TrailView = (function(){
     .ramdino-guest .ramdino-line{ font-size:13.5px; }
   }
   @media (prefers-reduced-motion: reduce){
-    .ramdino-guest{ transition:opacity .25s ease, visibility .25s; transform:none; }
-    .ramdino-guest.show{ transform:none; }
+    .ramdino-guest{ transition:opacity .25s ease, visibility .25s; transform:translateY(-6px); }
+    .ramdino-guest.show{ transform:translateY(-6px); }
   }
 
   .overlay{
@@ -2060,7 +2081,6 @@ window.TrailView = (function(){
       <div class="board">
         <canvas id="game" role="img" aria-label="Maze game board: Hogg Country hiking the Appalachian Trail, collecting white blazes and meeting his tramily — Looking Glass, Cadence, Manzo, Sarah, Chris, Groot, Crocodile Hunter, Jelly, Sweet Emily, Fresh Ground's van and the Cookie Lady — plus special guest hikers Bougie, Assassin, Greybeard, Spark Plug, Shine and John Kelly dropping in at random, and the deer, goats and moose they saw along the way, while a bear, Bigfoot, a rattlesnake and a porcupine chase him past real shelters and tent sites"></canvas>
         <div class="banner" id="banner" aria-hidden="true"><span class="big"><span id="banner-big">READY?</span><span class="small" id="banner-small"></span></span></div>
-        <div class="trail-notice" id="trail-notice" aria-hidden="true"></div>
         <div class="overlay" id="overlay" hidden>
           <div class="card">
             <div class="mile" id="ov-mile">White Blaze Run · Springer to Katahdin</div>
@@ -2185,6 +2205,9 @@ window.TrailView = (function(){
           </div>
         </div>
       </div>
+      <!-- on the frame, above the board: join/leave messages
+           never cover the maze (see .trail-notice) -->
+      <div class="trail-notice" id="trail-notice" aria-hidden="true"></div>
     </div>
 
     <!-- intermission cutscene: a little trail story and a
@@ -2337,7 +2360,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 57</span></footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 58</span></footer>
 </main>
 <script>
 "use strict";
@@ -2346,7 +2369,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 57;
+var GAME_REVISION = 58;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -8479,17 +8502,23 @@ function drawFrame(){
   });
 
   /* sayings and scores: always up top in their own lane,
-     stacked under the spray/boost bars and any trail
-     notice, so the words never cover the trail */
+     hugging the board's top edge and stacked under the
+     spray/boost bars, so the words cover as little of
+     the trail as a pill can. The trail notice rides above
+     the board now, so it no longer pushes this lane down;
+     sideways and on desktop it sits inside the top edge,
+     and there the lane still stacks under it. */
   var barCount=0;
   if(G.state==="playing"){
     if(G.fright>0) barCount++;
     if(G.rideT>0 || G.boostT>0 || G.guestBoostT>0) barCount++;
   }
-  var laneY=T*.2 + barCount*(T*.78+T*.14);
+  var laneY=T*.04 + barCount*(T*.78+T*.14);
   var noticeEl=document.getElementById("trail-notice");
-  if(noticeEl && noticeEl.classList.contains("show") && canvas.clientWidth){
-    var noticeBottom=(noticeEl.offsetTop+noticeEl.offsetHeight+6)*(BW/canvas.clientWidth);
+  var rootCls=document.documentElement.classList;
+  if(noticeEl && noticeEl.classList.contains("show") && canvas.clientWidth &&
+     (rootCls.contains("land") || rootCls.contains("desktop"))){
+    var noticeBottom=(noticeEl.offsetTop+noticeEl.offsetHeight)*(BW/canvas.clientWidth);
     if(noticeBottom>laneY) laneY=noticeBottom;
   }
   G.floaters.slice(0,4).forEach(function(f,fi){
@@ -8543,7 +8572,7 @@ function drawFrame(){
     }
     var pw=T*8.6, ph=T*.78, px2=BW/2-pw/2;
     bars.forEach(function(bar,bi){
-      var py2=T*.32+bi*(ph+T*.14);
+      var py2=T*.10+bi*(ph+T*.14);
       c.save();
       c.globalAlpha=.95;
       rrect(c,px2,py2,pw,ph,ph/2,"rgba(255,255,255,.95)");
