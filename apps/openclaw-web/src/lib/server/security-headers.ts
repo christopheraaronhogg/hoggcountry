@@ -8,6 +8,7 @@ const BASE_CONNECT_SOURCES = [
   'https://api.open-meteo.com',
   'https://hoggcountry.on-forge.com',
   'https://app.hoggcountry.com',
+  'https://cloudflareinsights.com',
   'wss:'
 ] as const;
 
@@ -40,7 +41,7 @@ export function buildContentSecurityPolicy(env: RuntimeEnv = process.env): strin
   // used; share.garmin.com is framed by /dispatch.
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://static.cloudflareinsights.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https://hoggcountry.on-forge.com https://i.ytimg.com https://img.youtube.com https://*.tile.openstreetmap.org https://*.tile.opentopomap.org",
