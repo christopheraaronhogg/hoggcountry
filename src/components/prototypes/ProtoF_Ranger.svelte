@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { resolve } from "../../lib/route-paths";
   import WaitlistSignup from "../../../apps/openclaw-web/src/lib/components/WaitlistSignup.svelte";
+  import GamePromo from "../../../apps/openclaw-web/src/lib/components/GamePromo.svelte";
 
   const API_BASE = (import.meta.env.PUBLIC_API_BASE_URL || "https://hoggcountry.on-forge.com/api/v1").replace(/\/+$/, "");
 
@@ -595,6 +596,9 @@
     </div>
 
   </section>
+
+  <GamePromo />
+
 
   {#if storyModalUpdate}
     <div class="story-modal">
