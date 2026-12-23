@@ -3,6 +3,7 @@
   import ProtoF from '../../../../src/components/prototypes/ProtoF_Ranger.svelte';
   import ScoutDemoBanner from '$lib/components/ScoutDemoBanner.svelte';
   import ScoutCapabilities from '$lib/components/ScoutCapabilities.svelte';
+  import GamePromo from '$lib/components/GamePromo.svelte';
 
   const { data } = $props<{ data: PageData }>();
 </script>
@@ -21,6 +22,8 @@
 </svelte:head>
 
 <ProtoF videos={data.videos} journey={data.journey} showFooter={false} />
+
+<GamePromo />
 
 <ScoutDemoBanner journey={data.journey} />
 
