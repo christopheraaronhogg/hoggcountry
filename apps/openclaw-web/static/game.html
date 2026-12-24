@@ -153,11 +153,10 @@ window.TrailView = (function(){
     --btn:#ffffff; --btn-line:#7cc7e8;
     --topo:rgba(18,90,160,.16);
     --navy:#123a6d; --sun:#ffd166; --pink:#ff4d6d; --sky:#1e9bff;
-    /* Revision 70: the message strip under the board has
-       one fixed height in each layout. The strip is an
-       overlay hung off the board's frame — it takes no
-       space in any layout, so the board keeps its full
-       size whether a message is showing or not */
+    /* the message strip overlays the sign row above the
+       board (Revision 73) — it takes no space in any
+       layout, so the board keeps its full size whether a
+       message is showing or not */
     --strip-h:100px;
   }
   html.land-compact{ --strip-h:88px; }
@@ -489,11 +488,15 @@ window.TrailView = (function(){
 
   /* ---------- Board ---------- */
   .board-frame{
-    position:relative; border-radius:16px; padding:4px;
+    /* Revision 73: the frame itself slimmed from 6px a side
+       (4px padding + 2px border) to 2px (1px + 1px), in
+       every layout — the maze inside gains those pixels
+       instead of the wood and white edge eating them */
+    position:relative; border-radius:16px; padding:1px;
     background:
       repeating-linear-gradient(91deg, rgba(255,255,255,.16) 0 2px, transparent 2px 58px),
       linear-gradient(160deg,#ff9f1c,#ff6b1a 55%,#ff4d6d);
-    border:2px solid #ffffff;
+    border:1px solid #ffffff;
     box-shadow:var(--shadow);
   }
   .board{ position:relative; border-radius:12px; overflow:hidden; background:#35b558; }
@@ -501,25 +504,27 @@ window.TrailView = (function(){
     display:block; width:100%; aspect-ratio:19/21; touch-action:none;
     -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
   }
-  /* ---------- The message strip (Revision 70) ----------
-     Jimmy's rules: NO messages on the board, ever — and
-     the board NEVER gets smaller. Every gameplay message
-     — who just joined or hiked on, trail sayings, score
-     pop-ups, and the big READY? / SECTION DONE! banners —
-     lands in this strip, and the strip is an overlay hung
-     off the bottom of the board's frame: it floats over
-     the dead space under the board (the controls/footer
-     margin zone), takes no space in any layout, and so
-     never shrinks the maze by a single pixel. (Revision
-     69 reserved the strip's height inside the layout and
-     took it out of the board; Revision 70 undoes that
-     completely.) Up to two pills stack in the strip,
+  /* ---------- The message strip (Revision 73) ----------
+     Jimmy's rules: NO messages on the board, ever — the
+     board NEVER gets smaller — and (Revision 73, his call)
+     no messages down by the joystick either. Every
+     gameplay message — who just joined or hiked on, trail
+     sayings, score pop-ups, and the big READY? / SECTION
+     DONE! banners — lands in this strip, and the strip is
+     an overlay filling the wooden sign row above the
+     board: the row that already carries the section name,
+     the hikers remaining and the blazes left. A message
+     shows as a pill over the middle of that row and the
+     sign shows through again when it fades. The row
+     already exists in every layout, so the strip takes no
+     space anywhere and never shrinks the maze by a single
+     pixel — and the bottom of the screen, stick and all,
+     stays message-free. One pill at a time on the row;
      anything beyond that queues briefly, and each fades
-     after its normal display time. Nothing is positioned
-     over the maze in any layout, ever. */
+     after its normal display time. (Revisions 69/70 put
+     the strip under the board; Jimmy moved it up here.) */
   .message-strip{
-    position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:40;
-    height:var(--strip-h);
+    position:absolute; inset:0; z-index:40;
     overflow:hidden; pointer-events:none;
     display:flex; flex-direction:column; align-items:center;
     justify-content:center; gap:5px;
@@ -543,13 +548,13 @@ window.TrailView = (function(){
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   /* the big banners, in the strip: larger and bolder
-     text, still just a pill under the board */
+     text, sized to fit the sign row's band */
   .strip-msg.banner-msg{
-    border-width:3px; border-radius:18px; padding:7px 22px 9px;
+    border-width:3px; border-radius:18px; padding:5px 20px 6px;
   }
   .strip-msg.banner-msg .big{
     display:block; font-family:"Alfa Slab One", serif;
-    font-size:clamp(20px,4.6vw,27px); letter-spacing:.02em; line-height:1.08;
+    font-size:clamp(17px,4.2vw,22px); letter-spacing:.02em; line-height:1.08;
     text-shadow:0 2px 0 rgba(255,209,102,.8);
   }
   .strip-msg.banner-msg .small{
@@ -1416,10 +1421,9 @@ window.TrailView = (function(){
     html.land .game-col > .ramdino-guest{ grid-area:sign; margin:0; align-self:start; }
     html.land .game-col > .journey{ grid-area:journey; }
     html.land .game-col > .board-frame{ grid-area:board; }
-    /* Revision 70: the message strip is an overlay hung
-       off the board frame itself, so it needs no grid
-       home here — the "strip" row stays empty and the
-       strip floats over the dead space under the board */
+    /* the message strip lives on the sign row itself
+       (Revision 73), so it needs no grid home here — the
+       "strip" row stays empty */
     html.land .game-col > .joystick-wrap{ grid-area:controls; }
     html.land .game-col > .controls-hint{ grid-area:hint; }
     html.land .game-col > .scoreboard{ grid-area:scores; }
@@ -1435,12 +1439,14 @@ window.TrailView = (function(){
        also works right on the trail. The wooden frame thins
        out too, so the wood isn't eating maze. */
     html.land .board-frame{
-      padding:3px; border-radius:14px;
-      /* Revision 70: full Revision 68 height again — the
-         message strip overlays the dead space under the
-         frame and takes nothing out of the board */
-      width:min(calc((var(--avail-h) - 18px) * 19 / 21 + 6px),
-                calc(var(--stage-w, 100vw) - 196px
+      padding:1px; border-radius:14px;
+      /* Revision 73: the board runs to within 8px of the
+         stage height (Revision 72 stopped 18px short), in
+         every sideways layout, locked or not — the message
+         strip rides the sign row, so nothing under the
+         board needs reserving */
+      width:min(calc((var(--avail-h) - 8px) * 19 / 21 + 4px),
+                calc(var(--stage-w, 100vw) - 192px
                      - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     }
     html.land .joystick-wrap{ margin:0; align-self:center; width:100%; }
@@ -1826,10 +1832,9 @@ window.TrailView = (function(){
   html.desktop .game-col > .ramdino-guest{ grid-area:sign; margin:0; align-self:start; }
   html.desktop .game-col > .journey{ grid-area:journey; }
   html.desktop .game-col > .board-frame{ grid-area:board; }
-  /* Revision 70: the message strip is an overlay hung
-     off the board frame itself, so it needs no grid
-     home here — the "strip" row stays empty and the
-     strip floats over the dead space under the board */
+  /* the message strip lives on the sign row itself
+     (Revision 73), so it needs no grid home here — the
+     "strip" row stays empty */
   html.desktop .game-col > .joystick-wrap{ grid-area:controls; }
   html.desktop .game-col > .controls-hint{ grid-area:hint; }
   html.desktop .game-col > .scoreboard{ grid-area:scores; }
@@ -2036,6 +2041,61 @@ window.TrailView = (function(){
     html.tablet.land aside{ grid-template-columns:repeat(3,minmax(0,1fr)); }
   }
 
+  /* ---------- Revision 73: full-screen play ----------
+     Jimmy's direction: phones are how this game is played,
+     so when a hike starts the game takes the whole screen —
+     the lock already asks the browser for real fullscreen
+     on the start tap (see lockForPlay below) — and the
+     board takes every pixel that still leaves room for the
+     score, the sign and the stick. Never one pixel less
+     than Revision 72 in any layout:
+       portrait: canvas 378x418 -> 386x427. The board was
+         already as wide as the phone; what it gains is the
+         frame's own border and padding (6px a side down to
+         2px, in the base frame rule, so every layout gains
+         it), and the stick trims 140px -> 132px and hands
+         its height to the board's height allowance.
+       landscape: canvas 333x368 -> 345x381. The board now
+         runs to within 8px of the stage height instead of
+         18px (in the base sideways rule, locked or not),
+         the page padding around the locked game all but
+         goes, and the stick hands back height too.
+     Gameplay messages ride on the sign row above the
+     board (see the message strip rules), never on the maze
+     and never down by the stick, so no layout below has to
+     reserve a single pixel for them. Desktop and tablet
+     layouts are untouched: every rule below is phone-only. */
+  #btn-fullscreen{ background:#e0f2fe; }
+  @media (max-width:520px){
+    /* five buttons share the score row now */
+    .iconbtn{ width:36px; height:36px; min-height:36px; border-radius:11px; }
+    .iconbtns{ gap:5px; }
+  }
+  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .game-col{
+    padding:calc(4px + env(safe-area-inset-top, 0px)) 0 calc(4px + var(--safe-bottom));
+  }
+  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .board-frame{
+    padding:1px; border-width:1px; border-radius:14px;
+    width:min(100%, calc((var(--avail-h) - 200px) * 19 / 21 + 4px));
+  }
+  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .stick{
+    width:max(108px, min(132px, 44vw, calc(var(--avail-h) * .16)));
+  }
+  html.locked:not(.land):not(.sideways):not(.desktop):not(.tablet) .float-zone{
+    height:max(108px, min(132px, calc(var(--avail-h) * .16)));
+  }
+  html.locked.land:not(.desktop):not(.tablet) .wrap{
+    padding:2px max(4px, env(safe-area-inset-right, 0px)) 2px max(4px, env(safe-area-inset-left, 0px));
+  }
+  html.locked.land:not(.sideways):not(.desktop):not(.tablet) .game-col{
+    height:calc(var(--avail-h) - 4px);
+  }
+  html.locked.land:not(.desktop):not(.tablet) .stick{
+    width:clamp(100px, calc(var(--avail-h) - 246px), 168px);
+  }
+  html.locked.land:not(.desktop):not(.tablet) .float-zone{
+    height:clamp(100px, calc(var(--avail-h) - 246px), 160px);
+  }
   /* ===== integrated intro: styles transplanted from the approved preview, iv- renamed and #introOverlay scoped ===== */
 /* ---------- STAGE ---------- */
       #introOverlay .iv-stage {
@@ -3612,6 +3672,10 @@ window.TrailView = (function(){
         <button class="iconbtn" id="btn-restart" aria-label="Restart game">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.2 3.6v4h-4"/></svg>
         </button>
+        <button class="iconbtn" id="btn-fullscreen" aria-label="Full screen on or off" aria-pressed="false">
+          <svg id="ic-fs-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></svg>
+          <svg id="ic-fs-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M9.5 4.5v3a1.5 1.5 0 0 1-1.5 1.5H5M19 9h-3a1.5 1.5 0 0 1-1.5-1.5v-3M14.5 19.5v-3A1.5 1.5 0 0 1 16 15h3M5 15h3a1.5 1.5 0 0 1 1.5 1.5v3"/></svg>
+        </button>
       </div>
       <div class="gear-menu" id="gear-menu" hidden role="menu" aria-label="Game settings">
         <div class="gear-label">Joystick</div>
@@ -3635,6 +3699,16 @@ window.TrailView = (function(){
         <div class="lives" id="lives" aria-label="Hikers remaining"></div>
         <div class="blazes-left"><div class="n" id="hud-blazes">0</div><div class="k">Blazes left</div></div>
       </div>
+      <!-- Revision 73: the message strip lives on this sign
+           row. Every gameplay message — join/leave notices,
+           trail sayings, score pop-ups and the READY? /
+           SECTION DONE! banners — shows here as a pill over
+           the middle of the row Jimmy pointed at (section
+           name, hikers remaining), never on the board and
+           never down by the joystick. The row already
+           exists, so the board keeps its full size; when
+           the message fades, the sign shows through again. -->
+      <div class="message-strip" id="message-strip" aria-hidden="true"></div>
     </div>
 
     <div class="journey" aria-hidden="true">
@@ -3782,15 +3856,6 @@ window.TrailView = (function(){
         </div>
       </div>
 
-      <!-- Revision 70: the message strip. Every gameplay
-           message — join/leave notices, trail sayings, score
-           pop-ups and the big READY? / SECTION DONE! banners —
-           lands here, never on the board. The strip lives
-           inside the board's frame and hangs off its bottom
-           edge as an overlay over the dead space below, so
-           it takes no space in any layout and the board
-           keeps its full size. -->
-      <div class="message-strip" id="message-strip" aria-hidden="true"></div>
     </div>
 
     <!-- intermission cutscene: a little trail story and a
@@ -3949,7 +4014,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 72</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 73</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -3958,7 +4023,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 72;
+var GAME_REVISION = 73;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -4570,7 +4635,8 @@ var TRAMILY = [
   { id:"croc", name:"Crocodile Hunter", label:"Croc Hunter", tint:"#def7b3",
     sections:[7,8,9], where:"New Jersey to Hikers Welcome, NH · mile 1,295 to 1,799",
     stretches:{ 9:{ to:.18, end:"Crocodile Hunter hiked with Hogg Country to Hikers Welcome, New Hampshire — mile 1,799" } },
-    story:"Joined Jimmy in New Jersey, about mile 1,295, and hiked through New York, Connecticut, Massachusetts and Vermont into New Hampshire — about 500 miles. He hiked with Hogg Country to Hikers Welcome in New Hampshire, mile 1,799. One of the strongest hikers in the group, and one of the most experienced — he's hiked everywhere, including internationally. A true thru-hiker. Also answers to Baconator.",
+    story:"Joined Jimmy in New Jersey, about mile 1,295, and hiked through New York, Connecticut, Massachusetts and Vermont into New Hampshire — about 500 miles. He hiked with Hogg Country to Hikers Welcome in New Hampshire, mile 1,799. Also answers to Baconator.",
+    attr:"One of the strongest hikers in the group, and one of the most experienced — he's hiked everywhere, including internationally. A true thru-hiker.",
     help:"The critters mind their manners — they all move slower around him.",
     join:"Critters, mind your manners!",
     look:{ skin:"#eebd97", skinD:"#d8a174", shirt:"#eec21f", shirtD:"#d9ab12",
@@ -9592,11 +9658,13 @@ function levelCleared(){
 
 /* ---------- particles & floaters ---------- */
 /* Jimmy's rule, Revision 69: sayings and scores NEVER
-   pop up on the board. Callers still pass where it
-   happened, but the words themselves go straight to the
-   message strip under the board, as a pill in the
-   saying's own colour, for the same stretch of time the
-   old on-board pill used to get. */
+   pop up on the board — and since Revision 73 they ride
+   the sign row above the board, not the bottom of the
+   screen. Callers still pass where it happened, but the
+   words themselves go straight to the message strip on
+   the sign row, as a pill in the saying's own colour,
+   for the same stretch of time the old on-board pill
+   used to get. */
 function floater(x,y,text,color,life){
   G.floaters.push({x:x,y:y,text:text,color:color||"#fff",t:0,life:life||1});
   var el=document.createElement("div");
@@ -10211,7 +10279,7 @@ function drawFrame(){
 
   /* sayings and scores are not drawn on the canvas at
      all anymore (Revision 69): floater() posts them to
-     the message strip under the board, so no words ever
+     the message strip on the sign row, so no words ever
      cover the trail. The status bars below still ride on
      the board — those are bars, not messages. */
 
@@ -10408,17 +10476,17 @@ function syncRoute(){
 }
 function announce(msg){ $("live").textContent=msg; }
 
-/* ---------- the message strip (Revision 70) ----------
-   Every gameplay message lives in the strip that hangs
-   off the bottom of the board's frame as an overlay:
-   join/leave notices, trail sayings, score pop-ups and
-   the big banners. Two pills show at once; anything
-   beyond that queues briefly and takes the next free
-   spot. Each message fades after its own normal display
-   time — a banner (ms Infinity) stays until the game
-   itself hides it. Nothing ever lands on the maze, and
-   the overlay takes no space, so the board keeps its
-   full size. */
+/* ---------- the message strip (Revision 73) ----------
+   Every gameplay message lives in the strip that overlays
+   the wooden sign row above the board: join/leave notices,
+   trail sayings, score pop-ups and the big banners. The
+   sign row is one row, so one pill shows at a time;
+   anything beyond that queues briefly and takes the row
+   when it frees up. Each message fades after its own
+   normal display time — a banner (ms Infinity) stays
+   until the game itself hides it. Nothing ever lands on
+   the maze or down by the joystick, and the overlay takes
+   no space, so the board keeps its full size. */
 var stripBox=null, stripShown=[], stripQueue=[];
 function stripContainer(){ if(!stripBox) stripBox=$("message-strip"); return stripBox; }
 function postStripMessage(el, ms){
@@ -10429,7 +10497,7 @@ function postStripMessage(el, ms){
 }
 function pumpStrip(){
   var box=stripContainer(); if(!box) return;
-  while(stripShown.length<2 && stripQueue.length){
+  while(stripShown.length<1 && stripQueue.length){
     var m=stripQueue.shift();
     box.appendChild(m.el);
     void m.el.offsetWidth;   /* settle, then fade in */
@@ -10529,11 +10597,19 @@ function hideRamdinoGuest(){
   if(ramdinoGuestTimer){ clearTimeout(ramdinoGuestTimer); ramdinoGuestTimer=null; }
 }
 /* the big banners — READY?, SECTION DONE!, KATAHDIN! —
-   render in the message strip under the board, never
-   over the maze. One banner at a time: a repeat call
-   just rewrites the words of the one already up. */
+   render in the message strip on the sign row, never
+   over the maze. A banner takes the row at once: any
+   notice or saying still up or waiting steps aside for
+   it. One banner at a time: a repeat call just rewrites
+   the words of the one already up. */
 var stripBanner=null;
 function showBanner(big,small){
+  if(!stripBanner){
+    stripQueue=stripQueue.filter(function(m){ return !isFinite(m.ms); });
+    stripShown.slice().forEach(function(m){
+      if(isFinite(m.ms)) dismissStripMessage(m);
+    });
+  }
   if(!stripBanner){
     var el=document.createElement("div");
     el.className="strip-msg banner-msg";
@@ -12333,6 +12409,15 @@ function syncChrome(){
   var ls=$("gear-lock-state");
   ls.textContent = lockState.on ? "On" : "Off";
   ls.classList.toggle("on", lockState.on);
+  /* the full-screen button in the score row tells the same
+     truth: pressed and showing the shrink corners while the
+     game fills the screen, plain expand corners otherwise */
+  var fsOn = !!(fullscreenEl() || lockState.on), fsBtn=$("btn-fullscreen");
+  if(fsBtn){
+    fsBtn.setAttribute("aria-pressed", fsOn ? "true" : "false");
+    $("ic-fs-enter").hidden = fsOn;
+    $("ic-fs-exit").hidden = !fsOn;
+  }
 }
 window.addEventListener("resize",syncChrome);
 window.addEventListener("orientationchange",function(){ setTimeout(syncChrome,300); });
@@ -12413,6 +12498,20 @@ onTap($("gear-lock"),toggleLock);
    no Lock bar to hunt for, the game just stays put */
 function lockForPlay(){ if(!lockState.on) setLocked(true); }
 onTap($("btn-unlock"),function(){ Sound.init(); setLocked(false); });
+/* Revision 73: the full-screen toggle in the score row.
+   Starting a hike already locks and asks for fullscreen on
+   that tap; this button is the way back in for a player
+   whose phone dropped fullscreen (or who unlocked) and
+   wants the whole screen again — and the way out for a
+   player who wants the page back. If the page is still
+   pinned but the browser let go of fullscreen on its own,
+   the tap simply asks for fullscreen again. */
+onTap($("btn-fullscreen"),function(){
+  Sound.init();
+  if(fullscreenEl()) setLocked(false);
+  else if(lockState.on) requestFullscreen();
+  else setLocked(true);
+});
 function onFullscreenChange(){
   if(fullscreenEl()){
     lockState.fullscreen=true;
