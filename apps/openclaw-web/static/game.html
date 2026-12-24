@@ -153,14 +153,20 @@ window.TrailView = (function(){
     --btn:#ffffff; --btn-line:#7cc7e8;
     --topo:rgba(18,90,160,.16);
     --navy:#123a6d; --sun:#ffd166; --pink:#ff4d6d; --sky:#1e9bff;
+    /* Revision 69: the message strip under the board has one
+       fixed height in each layout, so the layout never jumps
+       when a message lands or fades */
+    --strip-h:100px;
   }
+  html.land-compact{ --strip-h:88px; }
+  html.land-tiny{ --strip-h:80px; }
   html{ -webkit-text-size-adjust:100%; }
   /* taps land the instant a thumb lifts — no double-tap-zoom
      wait, and decorative layers never eat a touch */
   body{ touch-action:manipulation; }
   button, a{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-  .xmas-garland, .xmas-garland *, .banner, .banner *,
-  .trail-notice, .floating-stick, .floating-stick *,
+  .xmas-garland, .xmas-garland *,
+  .message-strip, .message-strip *, .floating-stick, .floating-stick *,
   #nye-fireworks, .splash-blaze{ pointer-events:none !important; }
   body{
     margin:0; color:var(--ink);
@@ -493,55 +499,62 @@ window.TrailView = (function(){
     display:block; width:100%; aspect-ratio:19/21; touch-action:none;
     -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
   }
-  /* READY? / SECTION DONE! sit in the upper third now,
-     not near the middle — Jimmy found the banner a little
-     low over the playing board */
-  .banner{
-    position:absolute; left:0; right:0; top:34%; transform:translateY(-50%);
-    text-align:center; pointer-events:none; z-index:3; padding:0 12px;
-    opacity:0; transition:opacity .18s ease;
+  /* ---------- The message strip (Revision 69) ----------
+     Jimmy's rule: NO messages on the board, ever. Every
+     gameplay message — who just joined or hiked on, trail
+     sayings, score pop-ups, and the big READY? / SECTION
+     DONE! banners — lands in this reserved strip directly
+     under the board, inside the game column. The strip
+     keeps its fixed height whether it is empty or full,
+     so the layout never jumps; up to two pills stack in
+     it, anything beyond that queues briefly, and each
+     fades after its normal display time. Nothing is
+     positioned over the maze in any layout, ever. */
+  .message-strip{
+    position:relative; height:var(--strip-h);
+    margin-top:8px; overflow:hidden; pointer-events:none;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:5px;
   }
-  .banner.show{ opacity:1; }
-  .banner .big{
-    display:inline-block; font-family:"Alfa Slab One", serif; font-size:clamp(24px,6vw,38px);
-    color:var(--navy); letter-spacing:.02em; line-height:1.05;
-    background:rgba(255,255,255,.96); border:3px solid var(--sun);
-    padding:10px 22px 12px; border-radius:16px;
-    text-shadow:0 2px 0 rgba(255,209,102,.8); box-shadow:0 12px 30px rgba(18,58,109,.35);
-  }
-  .banner .small{
-    display:block; font-family:"Barlow",sans-serif; font-size:13.5px; font-weight:700;
-    letter-spacing:.06em; color:#e85d04; margin-top:4px; text-transform:uppercase;
-  }
-  /* who just joined, and how far a friend hiked with Hogg
-     Country. The notice lives on the board frame, not in
-     the board, and rides just above the frame's top edge —
-     over the journey track and sign for its few seconds,
-     clear of the maze entirely. Sideways and on desktop
-     the board fills the full height beside its rail, so
-     above the frame would be off the top of the screen;
-     there it tucks just inside the board's top edge. */
-  .trail-notice{
-    position:absolute; left:50%; top:-6px; transform:translate(-50%,calc(-100% - 8px));
-    z-index:20; pointer-events:none; width:max-content; max-width:calc(100% - 20px);
+  .strip-msg{
+    max-width:calc(100% - 4px); text-align:center;
     background:rgba(255,255,255,.97); color:var(--navy);
     border:2px solid var(--sun); border-radius:999px;
-    padding:7px 16px 8px; font-size:13.5px; font-weight:700; line-height:1.25;
-    text-align:center; box-shadow:0 8px 22px rgba(18,58,109,.3);
-    opacity:0; transition:opacity .25s ease, transform .25s ease;
+    padding:6px 16px 7px; font-size:13.5px; font-weight:700; line-height:1.25;
+    box-shadow:0 8px 22px rgba(18,58,109,.3);
+    opacity:0; transform:translateY(4px) scale(.96);
+    transition:opacity .25s ease, transform .25s ease;
   }
-  .trail-notice.show{ opacity:1; transform:translate(-50%,-100%); }
-  html.land .trail-notice, html.desktop .trail-notice{
-    top:6px; transform:translate(-50%,-8px);
+  .strip-msg.show{ opacity:1; transform:translateY(0) scale(1); }
+  .strip-msg b{ color:#e85d04; }
+  /* trail sayings and score pop-ups keep their display
+     face, and their own border colour (set inline) */
+  .strip-msg.say-msg{
+    font-family:"Alfa Slab One", serif; font-weight:400;
+    font-size:15px; letter-spacing:.02em; padding:7px 18px 8px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
-  html.land .trail-notice.show, html.desktop .trail-notice.show{
-    transform:translate(-50%,0);
+  /* the big banners, in the strip: larger and bolder
+     text, still just a pill under the board */
+  .strip-msg.banner-msg{
+    border-width:3px; border-radius:18px; padding:7px 22px 9px;
   }
-  .trail-notice b{ color:#e85d04; }
-  @media (max-width:520px){ .trail-notice{ font-size:12.5px; padding:6px 12px 7px; } }
+  .strip-msg.banner-msg .big{
+    display:block; font-family:"Alfa Slab One", serif;
+    font-size:clamp(20px,4.6vw,27px); letter-spacing:.02em; line-height:1.08;
+    text-shadow:0 2px 0 rgba(255,209,102,.8);
+  }
+  .strip-msg.banner-msg .small{
+    display:block; font-family:"Barlow",sans-serif; font-size:12.5px; font-weight:700;
+    letter-spacing:.06em; color:#e85d04; margin-top:2px; text-transform:uppercase;
+  }
+  @media (max-width:520px){
+    .strip-msg{ font-size:12.5px; padding:6px 12px 7px; }
+    .strip-msg.say-msg{ font-size:13.5px; padding:6px 14px 7px; }
+  }
   @media (prefers-reduced-motion: reduce){
-    .trail-notice{ transition:opacity .25s ease; transform:translate(-50%,-100%); }
-    html.land .trail-notice, html.desktop .trail-notice{ transform:translate(-50%,0); }
+    .strip-msg{ transition:opacity .25s ease; transform:none; }
+    .strip-msg.show{ transform:none; }
   }
 
   /* ---------- Ramdino, trail announcer ----------
@@ -1326,7 +1339,10 @@ window.TrailView = (function(){
        width wins, so the board also bleeds edge to edge
        below and gains there too. */
     .board-frame{
-      width:min(100%, calc((var(--avail-h) * .68 - 10px) * 19 / 21 + 8px));
+      /* Revision 69: the message strip under the board
+         takes its fixed height out of the board's share,
+         so the whole stack still fits one screen */
+      width:min(100%, calc((var(--avail-h) * .68 - 10px - var(--strip-h)) * 19 / 21 + 8px));
       margin-inline:auto;
     }
     .joystick-wrap{ margin-top:10px; }
@@ -1371,12 +1387,13 @@ window.TrailView = (function(){
     html.land .game-col{
       display:grid; align-items:start;
       grid-template-columns:auto minmax(0,1fr);
-      grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+      grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
       grid-template-areas:
         "board hud"
         "board sign"
         "board journey"
         "board controls"
+        "strip controls"
         "hint hint"
         "scores scores";
       column-gap:12px;
@@ -1390,6 +1407,9 @@ window.TrailView = (function(){
     html.land .game-col > .ramdino-guest{ grid-area:sign; margin:0; align-self:start; }
     html.land .game-col > .journey{ grid-area:journey; }
     html.land .game-col > .board-frame{ grid-area:board; }
+    /* the message strip sits under the board, in the
+       board's own column — the only home messages have */
+    html.land .game-col > .message-strip{ grid-area:strip; }
     html.land .game-col > .joystick-wrap{ grid-area:controls; }
     html.land .game-col > .controls-hint{ grid-area:hint; }
     html.land .game-col > .scoreboard{ grid-area:scores; }
@@ -1406,7 +1426,9 @@ window.TrailView = (function(){
        out too, so the wood isn't eating maze. */
     html.land .board-frame{
       padding:3px; border-radius:14px;
-      width:min(calc((var(--avail-h) - 10px) * 19 / 21 + 6px),
+      /* the strip under the board is part of the column's
+         height now, so the board gives that much back */
+      width:min(calc((var(--avail-h) - 18px - var(--strip-h)) * 19 / 21 + 6px),
                 calc(var(--stage-w, 100vw) - 196px
                      - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
     }
@@ -1415,7 +1437,7 @@ window.TrailView = (function(){
     html.land .float-zone{ width:min(100%, 240px); height:clamp(104px, calc(var(--avail-h) - 238px), 168px); }
     html.land .controls-hint{ margin-top:14px; }
     html.land .scoreboard{ width:min(660px,100%); margin-inline:auto; }
-    html.land .banner .big{ font-size:clamp(22px,calc(var(--stage-h, 100vh) * .045),38px); }
+    html.land .strip-msg.banner-msg .big{ font-size:clamp(19px,calc(var(--stage-h, 100vh) * .042),26px); }
 
 
   /* compact score, sign and start card on a phone held sideways,
@@ -1490,7 +1512,11 @@ window.TrailView = (function(){
     html.land-compact .save-point .t{ font-size:12.5px; } html.land-compact .save-point .t b{ font-size:13.5px; }
     html.land-compact .score-entry{ margin-top:9px; }
     html.land-compact .confirm-box{ margin-top:9px; padding:10px; }
-    html.land-compact .trail-notice{ font-size:12.5px; padding:6px 12px 7px; }
+    html.land-compact .strip-msg{ font-size:12.5px; padding:6px 12px 7px; }
+    html.land-compact .strip-msg.say-msg{ font-size:13px; }
+    html.land-compact .strip-msg.banner-msg{ padding:6px 16px 7px; }
+    html.land-compact .strip-msg.banner-msg .big{ font-size:19px; }
+    html.land-compact .strip-msg.banner-msg .small{ font-size:11.5px; }
     /* a narrower rail sideways: a smaller face and line so
        the guest banner stays one slim strip under the HUD */
     html.land-compact .ramdino-guest .ramdino-face{ width:34px; height:38px; border-radius:12px; }
@@ -1684,11 +1710,17 @@ window.TrailView = (function(){
   html.locked:not(.land):not(.sideways) .joystick-wrap{
     width:calc(100% - 8px); max-width:760px;
   }
+  html.locked:not(.land):not(.sideways) .message-strip{
+    width:calc(100% - 8px); max-width:760px;
+  }
   html.locked:not(.land):not(.sideways) .journey{ display:none; }
   html.locked:not(.land):not(.sideways) .board-frame{
     margin-block:auto;
+    /* the strip's fixed height comes out of the board's
+       share, so board, strip and stick still share the
+       one locked screen */
     width:min(100%, max(240px,
-      calc((var(--avail-h) - 158px - min(140px, calc(var(--avail-h) * .175))) * 19 / 21 + 8px)));
+      calc((var(--avail-h) - 166px - var(--strip-h) - min(140px, calc(var(--avail-h) * .175))) * 19 / 21 + 8px)));
   }
   html.locked:not(.land):not(.sideways) .joystick-wrap{ margin-top:8px; }
   html.locked:not(.land):not(.sideways) .stick{
@@ -1699,7 +1731,7 @@ window.TrailView = (function(){
   }
   @media (min-width:941px){
     html.locked:not(.land):not(.sideways) .board-frame{
-      width:min(780px, 100%, max(260px, calc((var(--avail-h) - 336px) * 19 / 21 + 8px)));
+      width:min(780px, 100%, max(260px, calc((var(--avail-h) - 344px - var(--strip-h)) * 19 / 21 + 8px)));
     }
     html.locked:not(.land):not(.sideways) .stick{ width:168px; }
     html.locked:not(.land):not(.sideways) .float-zone{ height:168px; }
@@ -1767,13 +1799,14 @@ window.TrailView = (function(){
     max-width:calc((var(--avail-h) - 36px) * 19 / 21 + 390px);
     display:grid; align-items:start; column-gap:22px;
     grid-template-columns:minmax(0,1fr) 360px;
-    grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
     grid-template-areas:
       "board hud"
       "board sign"
       "board journey"
       "board controls"
       "board hint"
+      "strip hint"
       "scores scores";
   }
   html.desktop .game-col > .hud{ grid-area:hud; }
@@ -1784,6 +1817,9 @@ window.TrailView = (function(){
   html.desktop .game-col > .ramdino-guest{ grid-area:sign; margin:0; align-self:start; }
   html.desktop .game-col > .journey{ grid-area:journey; }
   html.desktop .game-col > .board-frame{ grid-area:board; }
+  /* the message strip under the board, in the board's
+     own column — the only home messages have */
+  html.desktop .game-col > .message-strip{ grid-area:strip; }
   html.desktop .game-col > .joystick-wrap{ grid-area:controls; }
   html.desktop .game-col > .controls-hint{ grid-area:hint; }
   html.desktop .game-col > .scoreboard{ grid-area:scores; }
@@ -1831,7 +1867,7 @@ window.TrailView = (function(){
     gap:8px 16px; font-size:14px; line-height:1.5;
   }
   html.desktop .scoreboard{ width:min(880px,100%); margin-inline:auto; }
-  html.desktop .banner .big{ font-size:clamp(30px,3.4vw,48px); }
+  html.desktop .strip-msg.banner-msg .big{ font-size:clamp(24px,2.6vw,30px); }
   html.desktop .overlay{ padding:20px; }
   html.desktop .card{ width:min(480px,100%); padding:24px 26px 22px; }
   html.desktop .card h1{ font-size:46px; }
@@ -1856,29 +1892,32 @@ window.TrailView = (function(){
   html.desktop.locked:not(.land):not(.sideways) .game-col{
     display:grid; align-items:start; column-gap:22px;
     grid-template-columns:minmax(0,1fr) 360px;
-    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
     grid-template-areas:
       "board hud"
       "board sign"
       "board journey"
       "board controls"
-      "board hint";
+      "board hint"
+      "strip hint";
     max-width:none; margin-inline:0; justify-content:center;
     grid-template-columns:
-      min(calc((var(--avail-h) - 24px) * 19 / 21 + 8px), calc(100% - 382px))
+      min(calc((var(--avail-h) - 32px - var(--strip-h)) * 19 / 21 + 8px), calc(100% - 382px))
       360px;
     padding:12px 16px calc(12px + var(--safe-bottom));
   }
   @media (max-width:1280px){
     html.desktop.locked:not(.land):not(.sideways) .game-col{
       grid-template-columns:
-        min(calc((var(--avail-h) - 24px) * 19 / 21 + 8px), calc(100% - 342px))
+        min(calc((var(--avail-h) - 32px - var(--strip-h)) * 19 / 21 + 8px), calc(100% - 342px))
         320px;
     }
   }
   html.desktop.locked:not(.land):not(.sideways) .board-frame{
     margin-block:0; justify-self:center;
-    width:min(100%, calc((var(--avail-h) - 24px) * 19 / 21 + 8px));
+    /* the strip under the board is part of the locked
+       screen's height, so the board gives that much back */
+    width:min(100%, calc((var(--avail-h) - 32px - var(--strip-h)) * 19 / 21 + 8px));
   }
   html.desktop.locked:not(.land):not(.sideways) .hud,
   html.desktop.locked:not(.land):not(.sideways) .sign,
@@ -1938,12 +1977,13 @@ window.TrailView = (function(){
      the stack allows, score and sign stretched to match */
   html.tablet.locked:not(.land):not(.sideways) .hud,
   html.tablet.locked:not(.land):not(.sideways) .sign,
+  html.tablet.locked:not(.land):not(.sideways) .message-strip,
   html.tablet.locked:not(.land):not(.sideways) .joystick-wrap{
     max-width:940px;
   }
   html.tablet.locked:not(.land):not(.sideways) .board-frame{
     width:min(100%, 940px,
-      calc((var(--avail-h) - 158px - 196px) * 19 / 21 + 8px));
+      calc((var(--avail-h) - 166px - var(--strip-h) - 196px) * 19 / 21 + 8px));
   }
   html.tablet.locked:not(.land):not(.sideways) .stick{
     width:min(196px, calc(var(--avail-h) * .2));
@@ -2094,7 +2134,6 @@ window.TrailView = (function(){
     <div class="board-frame" id="board-frame">
       <div class="board">
         <canvas id="game" role="img" aria-label="Maze game board: Hogg Country hiking the Appalachian Trail, collecting white blazes and meeting his tramily — Looking Glass, Cadence, Manzo, Sarah, Chris, Groot, Crocodile Hunter, Jelly, Sweet Emily, Fresh Ground's van and the Cookie Lady — plus special guest hikers Bougie, Assassin, Greybeard, Spark Plug, Shine and John Kelly dropping in at random, and the deer, goats and moose they saw along the way, while a bear, Bigfoot, a rattlesnake and a porcupine chase him past real shelters and tent sites"></canvas>
-        <div class="banner" id="banner" aria-hidden="true"><span class="big"><span id="banner-big">READY?</span><span class="small" id="banner-small"></span></span></div>
         <div class="overlay" id="overlay" hidden>
           <div class="card">
             <div class="mile" id="ov-mile">White Blaze Run · Springer to Katahdin</div>
@@ -2219,10 +2258,15 @@ window.TrailView = (function(){
           </div>
         </div>
       </div>
-      <!-- on the frame, above the board: join/leave messages
-           never cover the maze (see .trail-notice) -->
-      <div class="trail-notice" id="trail-notice" aria-hidden="true"></div>
     </div>
+
+    <!-- Revision 69: the message strip. Every gameplay
+         message — join/leave notices, trail sayings, score
+         pop-ups and the big READY? / SECTION DONE! banners —
+         lands here, under the board, never on it. The strip
+         keeps its fixed height whether it is empty or full,
+         so the layout never jumps. -->
+    <div class="message-strip" id="message-strip" aria-hidden="true"></div>
 
     <!-- intermission cutscene: a little trail story and a
          verse between sections, Ms. Pac-Man style. It sits
@@ -2380,7 +2424,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 68</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 69</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -2389,7 +2433,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 68;
+var GAME_REVISION = 69;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -7096,8 +7140,7 @@ function setupLevel(level){
   G.guestT = sectionNumber()===5 ? 2.5 : 5+Math.random()*9;
   spawnCompanions();
   spawnWildlife();
-  var notice=document.getElementById("trail-notice");
-  if(notice) notice.classList.remove("show");
+  clearStripNotices();
   hideRamdinoGuest();
   terrain=null;                          /* repainted on next frame */
   seedAir();
@@ -8022,13 +8065,21 @@ function levelCleared(){
 }
 
 /* ---------- particles & floaters ---------- */
-/* Jimmy's rule: sayings from people on the trail always
-   pop up at the TOP of the board, never over the trail
-   you're steering through. Callers still pass where it
-   happened, but the words themselves ride the top lane
-   (see the floater draw in drawFrame). */
+/* Jimmy's rule, Revision 69: sayings and scores NEVER
+   pop up on the board. Callers still pass where it
+   happened, but the words themselves go straight to the
+   message strip under the board, as a pill in the
+   saying's own colour, for the same stretch of time the
+   old on-board pill used to get. */
 function floater(x,y,text,color,life){
   G.floaters.push({x:x,y:y,text:text,color:color||"#fff",t:0,life:life||1});
+  var el=document.createElement("div");
+  el.className="strip-msg say-msg";
+  el.textContent=text;
+  var col=color||"#fff";
+  el.style.borderColor = col==="#f0dcff" ? "#9d4edd"
+                       : col==="#fff" ? "#123a6d" : col;
+  postStripMessage(el, Math.round((life||1)*1000));
 }
 function sparkle(x,y,color,n){
   if(reduced||lowPerf) n=Math.ceil(n/3);
@@ -8632,53 +8683,11 @@ function drawFrame(){
     c.restore();
   });
 
-  /* sayings and scores: always up top in their own lane,
-     hugging the board's top edge and stacked under the
-     spray/boost bars, so the words cover as little of
-     the trail as a pill can. The trail notice rides above
-     the board now, so it no longer pushes this lane down;
-     sideways and on desktop it sits inside the top edge,
-     and there the lane still stacks under it. */
-  var barCount=0;
-  if(G.state==="playing"){
-    if(G.fright>0) barCount++;
-    if(G.rideT>0 || G.boostT>0 || G.guestBoostT>0) barCount++;
-  }
-  var laneY=T*.04 + barCount*(T*.78+T*.14);
-  var noticeEl=document.getElementById("trail-notice");
-  var rootCls=document.documentElement.classList;
-  if(noticeEl && noticeEl.classList.contains("show") && canvas.clientWidth &&
-     (rootCls.contains("land") || rootCls.contains("desktop"))){
-    var noticeBottom=(noticeEl.offsetTop+noticeEl.offsetHeight)*(BW/canvas.clientWidth);
-    if(noticeBottom>laneY) laneY=noticeBottom;
-  }
-  G.floaters.slice(0,4).forEach(function(f,fi){
-    var k=f.t/f.life;
-    var pop = f.t<.14 ? .82+(f.t/.14)*.18 : 1;
-    var pillH=T*.92, cy=laneY+pillH/2+fi*(pillH+T*.12);
-    c.save();
-    c.translate(BW/2,cy);
-    c.scale(pop,pop);
-    c.globalAlpha = k>.72 ? 1-(k-.72)/.28 : Math.min(1,f.t/.1);
-    var fs=T*.5;
-    c.font = fs+"px 'Alfa Slab One', serif";
-    var tw=c.measureText(f.text).width, maxTw=BW-T*1.6;
-    if(tw>maxTw){
-      fs*=maxTw/tw;
-      c.font = fs+"px 'Alfa Slab One', serif";
-      tw=c.measureText(f.text).width;
-    }
-    var pillW=tw+T*.8;
-    rrect(c,-pillW/2,-pillH/2,pillW,pillH,pillH/2,"rgba(255,255,255,.96)");
-    c.strokeStyle = f.color==="#f0dcff" ? "#9d4edd"
-                  : f.color==="#fff" ? "#123a6d" : f.color;
-    c.lineWidth=Math.max(2,T*.07);
-    rrect(c,-pillW/2,-pillH/2,pillW,pillH,pillH/2); c.stroke();
-    c.textAlign="center"; c.textBaseline="middle";
-    c.fillStyle="#123a6d";
-    c.fillText(f.text,0,T*.02);
-    c.restore();
-  });
+  /* sayings and scores are not drawn on the canvas at
+     all anymore (Revision 69): floater() posts them to
+     the message strip under the board, so no words ever
+     cover the trail. The status bars below still ride on
+     the board — those are bars, not messages. */
 
   /* how much spray / ride / full belly is left. The spray
      bar rides on top: while it shows, EVERY critter is blue
@@ -8873,14 +8882,64 @@ function syncRoute(){
 }
 function announce(msg){ $("live").textContent=msg; }
 
-var noticeTimer=null;
+/* ---------- the message strip (Revision 69) ----------
+   Every gameplay message lives under the board now:
+   join/leave notices, trail sayings, score pop-ups and
+   the big banners. Two pills show at once; anything
+   beyond that queues briefly and takes the next free
+   spot. Each message fades after its own normal display
+   time — a banner (ms Infinity) stays until the game
+   itself hides it. Nothing ever lands on the maze. */
+var stripBox=null, stripShown=[], stripQueue=[];
+function stripContainer(){ if(!stripBox) stripBox=$("message-strip"); return stripBox; }
+function postStripMessage(el, ms){
+  var m={ el:el, ms:ms, timer:null };
+  stripQueue.push(m);
+  pumpStrip();
+  return m;
+}
+function pumpStrip(){
+  var box=stripContainer(); if(!box) return;
+  while(stripShown.length<2 && stripQueue.length){
+    var m=stripQueue.shift();
+    box.appendChild(m.el);
+    void m.el.offsetWidth;   /* settle, then fade in */
+    m.el.classList.add("show");
+    stripShown.push(m);
+    if(isFinite(m.ms)){
+      m.timer=setTimeout(function(){ dismissStripMessage(m); }, m.ms);
+    }
+  }
+}
+function dismissStripMessage(m){
+  var i=stripShown.indexOf(m);
+  if(i<0){
+    var q=stripQueue.indexOf(m);
+    if(q>=0) stripQueue.splice(q,1);
+    return;
+  }
+  stripShown.splice(i,1);
+  if(m.timer){ clearTimeout(m.timer); m.timer=null; }
+  m.el.classList.remove("show");
+  var el=m.el;
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 300);
+  pumpStrip();
+}
+/* a fresh section sweeps away any notice or saying still
+   hanging around from the last one; a banner the game is
+   holding up stays put */
+function clearStripNotices(){
+  stripQueue=stripQueue.filter(function(m){ return !isFinite(m.ms); });
+  stripShown.slice().forEach(function(m){
+    if(isFinite(m.ms)) dismissStripMessage(m);
+  });
+}
 function showTrailNotice(text){
-  var el=$("trail-notice");
+  var el=document.createElement("div");
+  el.className="strip-msg notice-msg";
   el.textContent=text;
-  el.classList.add("show");
   announce(text);
-  if(noticeTimer) clearTimeout(noticeTimer);
-  noticeTimer=setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  postStripMessage(el, 3200);
 }
 /* Ramdino's faces: one portrait per bubble, filled once
    at load. Revision 66: his real photo, round like the
@@ -8940,14 +8999,28 @@ function hideRamdinoGuest(){
   if(el) el.classList.remove("show");
   if(ramdinoGuestTimer){ clearTimeout(ramdinoGuestTimer); ramdinoGuestTimer=null; }
 }
-var bannerTimer=null;
+/* the big banners — READY?, SECTION DONE!, KATAHDIN! —
+   render in the message strip under the board, never
+   over the maze. One banner at a time: a repeat call
+   just rewrites the words of the one already up. */
+var stripBanner=null;
 function showBanner(big,small){
-  $("banner-big").textContent=big;
-  $("banner-small").textContent=small||"";
-  $("banner").classList.add("show");
-  if(bannerTimer) clearTimeout(bannerTimer);
+  if(!stripBanner){
+    var el=document.createElement("div");
+    el.className="strip-msg banner-msg";
+    var b=document.createElement("span"); b.className="big";
+    var s=document.createElement("span"); s.className="small";
+    el.appendChild(b); el.appendChild(s);
+    stripBanner=postStripMessage(el, Infinity);
+  }
+  var kids=stripBanner.el.childNodes;
+  kids[0].textContent=big;
+  kids[1].textContent=small||"";
+  kids[1].style.display= small? "block" : "none";
 }
-function hideBanner(){ $("banner").classList.remove("show"); }
+function hideBanner(){
+  if(stripBanner){ dismissStripMessage(stripBanner); stripBanner=null; }
+}
 
 function buildPanels(){
   buildRamdinoFaces();
