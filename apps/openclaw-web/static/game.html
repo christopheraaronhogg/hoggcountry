@@ -2291,6 +2291,7 @@ window.TrailView = (function(){
       <span class="kb"><span class="key">M</span> sound</span>
       <span class="kb"><span class="key">F</span> lock full screen</span>
       <span id="trail-hint">You can also swipe the trail · the green tunnel off each side wraps around</span>
+      <span>Game controller? An Xbox controller (or similar) works too — connect it by Bluetooth or USB-C and steer with the stick or D-pad</span>
       <span>The gear button up top holds the stick style, sideways and the lock</span>
     </div>
 
@@ -2370,7 +2371,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 64</span></footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 65</span></footer>
 </main>
 <script>
 "use strict";
@@ -2379,7 +2380,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 64;
+var GAME_REVISION = 65;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -10558,6 +10559,75 @@ document.addEventListener("keydown",function(e){
   }
 });
 
+/* ---------- game controller ----------
+   An Xbox controller (or any standard pad) reaches the
+   phone two ways — paired over Bluetooth, or plugged into
+   the USB-C port — and both arrive through the same
+   Gamepad API, so the game never has to know which. There
+   is no event worth trusting for a held stick, so the pad
+   is polled once a frame inside the game loop below; no
+   extra timers. The left stick (dead zone .35, so a
+   resting thumb can't drift the hiker) and the D-pad feed
+   the very same setWant() the arrow keys and the touch
+   stick use: whoever steered last is who the hiker
+   listens to, and holding the pad's stick keeps the turn
+   armed exactly like holding the touch stick does. A is
+   the big button — start, continue, skip a story — and
+   Start is the trail break, same as the pause button. */
+var padDir=null, padBtnA=false, padBtnStart=false;
+function pollGamepad(){
+  if(!navigator.getGamepads) return;
+  try{
+    var pads=navigator.getGamepads(), gp=null, i;
+    for(i=0;i<pads.length;i++){
+      if(pads[i] && pads[i].connected){ gp=pads[i]; break; }
+    }
+    if(!gp){ padDir=null; padBtnA=false; padBtnStart=false; return; }
+    var btn=function(n){ return !!(gp.buttons[n] && gp.buttons[n].pressed); };
+    var dir=null;
+    if(btn(14)) dir="left";
+    if(btn(15)) dir="right";
+    if(btn(12)) dir="up";
+    if(btn(13)) dir="down";
+    if(!dir){
+      var ax=gp.axes[0]||0, ay=gp.axes[1]||0;
+      if(Math.abs(ax)>.35 || Math.abs(ay)>.35)
+        dir = Math.abs(ax)>=Math.abs(ay) ? (ax>0?"right":"left")
+                                         : (ay>0?"down":"up");
+    }
+    if(dir){
+      if(dir!==padDir) flashPad(dir);
+      else showDir(dir);
+      setWant(dir);
+      padDir=dir;
+    } else padDir=null;
+    /* A: the primary tap, wherever one exists — the same
+       road Space and Enter take, and typing a trail name
+       in the score box is not a press */
+    var a=btn(0);
+    if(a && !padBtnA){
+      var ae=document.activeElement;
+      if(!(ae && (ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"))){
+        Sound.init();
+        if(G.state==="cutscene") skipCutscene();
+        else if(!$("overlay").hidden) overlayAction();
+        else if(G.state==="menu" && !gearMenuOpen() && $("splash-confirm").hidden){
+          if(checkpoint) continueGame(); else startGame();
+          lockForPlay();
+        }
+      }
+    }
+    padBtnA=a;
+    /* Start: the trail break, there and back */
+    var st=btn(9);
+    if(st && !padBtnStart){
+      Sound.init();
+      if(gearMenuOpen()) closeGearMenu(); else togglePause();
+    }
+    padBtnStart=st;
+  }catch(err){ /* a pad that misbehaves never stops the hike */ }
+}
+
 /* ---------- which way is up ----------
    Upright, a thumb's screen coordinates are the game's.
    Turned sideways by hand (see TrailView in the head), the
@@ -11299,6 +11369,10 @@ fitCanvas();
 
 var last=performance.now(), frameAvg=16;
 function loop(now){
+  /* the controller is read every frame, ahead of the idle
+     throttle below, so its A and Start answer even while
+     a card is up and the board is only ambling */
+  pollGamepad();
   /* Nobody needs 60 frames a second of maze behind a card.
      Drawing flat-out behind the front door pegged a weaker
      phone so taps and scrolling starved — and the same was
