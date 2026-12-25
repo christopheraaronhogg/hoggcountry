@@ -135,7 +135,7 @@ window.TrailView = (function(){
   };
 })();
 </script>
-<link rel="manifest" href="/game/manifest.webmanifest" />
+<link rel="manifest" href="/game/manifest.webmanifest?v=76" />
 <meta name="theme-color" content="#123a6d" />
 <link rel="apple-touch-icon" href="/game/apple-touch-icon.png" />
 <link rel="icon" href="/game/icon-192.png" />
@@ -4017,7 +4017,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 75</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 76</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4026,7 +4026,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 75;
+var GAME_REVISION = 76;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -13175,7 +13175,7 @@ requestAnimationFrame(loop);
    fails soft — the rejection is swallowed silently. */
 try{
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('/game/sw.js', {scope: '/game'}).catch(function(){});
+    navigator.serviceWorker.register('/game/sw.js?v=76', {scope: '/game'}).catch(function(){});
   }
 }catch(err){ /* no service worker here — the game runs as-is */ }
 </script>

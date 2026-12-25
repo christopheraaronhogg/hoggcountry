@@ -3,7 +3,7 @@ import { ICON_180_B64 } from '$lib/game-icon-data';
 export const GET = async () => {
   return new Response(Buffer.from(ICON_180_B64, 'base64'), {
     headers: {
-      'Content-Type': 'image/jpeg',
+      'Content-Type': 'image/png',
       'Cache-Control': 'public, max-age=31536000, immutable'
     }
   });
