@@ -3876,6 +3876,11 @@ window.TrailView = (function(){
     <span class="splash-blaze b4" aria-hidden="true"></span>
     <span class="splash-blaze b5" aria-hidden="true"></span>
     <div class="splash-inner">
+      <!-- Revision 80: the scroll-down pill leads the inner
+           column, directly under the title/art block — at the
+           bottom of the column it fell off the first phone
+           screen and Jimmy couldn't see it. -->
+      <a class="splash-scroll" href="#meet-the-trail">Scroll down to meet the tramily <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
       <div class="splash-save" id="splash-save" hidden></div>
       <button class="splash-primary" id="splash-start" type="button">Start hiking</button>
       <div class="ramdino" aria-label="Ramdino, trail announcer">
@@ -3894,7 +3899,6 @@ window.TrailView = (function(){
         </div>
       </div>
       <p class="splash-fine" id="splash-fine">Follow the white blazes from Georgia to Maine. Your tramily is waiting up the trail in Santa hats &mdash; mind the bear, Bigfoot, the snake and the porcupine in their green Scrooge hats.</p>
-      <a class="splash-scroll" href="#meet-the-trail">Scroll down to meet the tramily <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg></a>
     </div>
   </section>
   <section class="game-col" aria-label="Game">
@@ -4259,7 +4263,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 79</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 80</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4268,7 +4272,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 79;
+var GAME_REVISION = 80;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
