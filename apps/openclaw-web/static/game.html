@@ -4259,7 +4259,7 @@ window.TrailView = (function(){
     </div>
   </aside>
 
-  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 78</span> · Merry Christmas</footer>
+  <footer class="revision-footer" id="revision-footer">Trail Hiker Game · <span class="rev">Revision 79</span> · Merry Christmas</footer>
 </main>
 <script>
 "use strict";
@@ -4268,7 +4268,7 @@ window.TrailView = (function(){
    ============================================================ */
 /* Bump this by one on every future edit, so players can
    answer "what revision are you on?" from the page footer. */
-var GAME_REVISION = 78;
+var GAME_REVISION = 79;
 /* Hogg Country sits pinned at #1 with 219,800 — a hundred
    points for every one of the 2,198 miles. Player scores
    cap a hundred points under him at 219,700, so no run,
@@ -11377,9 +11377,9 @@ var CUTSCENES = {
       scene:"Brutus the Bear chases Hogg Country across the Smokies — until Hogg Country grabs a can of bear spray, turns, and chases Brutus right back.",
       verse:"\u201CBut they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.\u201D",
       ref:"Isaiah 40:31 · KJV" },
-  5:{ id:"tramily", title:"Tramily", dur:15,
+  5:{ id:"tramily", title:"Tramily", dur:21,
       kicker:"Intermission · after Section 5 · Shenandoah",
-      scene:"Looking Glass, Cadence and Hogg Country hike in single file across a ridge at sunrise, poles swinging.",
+      scene:"The whole tramily — Looking Glass, Cadence, Manzo, Chris, Groot, Crocodile Hunter, Jelly and Sweet Emily — hikes in single file behind Hogg Country across a ridge at sunrise, poles swinging, then stands a spell at the viewpoint.",
       verse:"\u201CTwo are better than one; because they have a good reward for their labour. For if they fall, the one will lift up his fellow: but woe to him that is alone when he falleth; for he hath not another to help him up.\u201D",
       ref:"Ecclesiastes 4:9\u201310 · KJV" },
   8:{ id:"camp", title:"Night Camp", dur:16,
@@ -11921,6 +11921,36 @@ function drawChaseScene(c,W,H,t){
   }
 }
 
+/* Revision 79: real-photo bubbles for the cutscene canvas —
+   the same TRAMILY_PHOTOS portraits as the character cards,
+   loaded once as Images and drawn clipped in a white-ringed
+   circle, the way Revision 78 bubbles them in the intro. */
+var csPhotoImgs={};
+function csPhotoImg(id){
+  var img=csPhotoImgs[id];
+  if(!img){
+    img=new Image();
+    img.src=TRAMILY_PHOTOS[id];
+    csPhotoImgs[id]=img;
+  }
+  return img;
+}
+function csPhotoBubble(c,id,x,y,r){
+  var inset=Math.max(1.6,r*.14);
+  circ(c,x,y,r,"#ffffff");
+  var img=csPhotoImg(id);
+  if(img.complete && img.naturalWidth){
+    c.save();
+    c.beginPath(); c.arc(x,y,r-inset,0,Math.PI*2); c.clip();
+    var iw=img.naturalWidth, ih=img.naturalHeight, m=Math.min(iw,ih);
+    c.drawImage(img,(iw-m)/2,(ih-m)/2,m,m,
+                x-r+inset,y-r+inset,(r-inset)*2,(r-inset)*2);
+    c.restore();
+  }
+  c.beginPath(); c.arc(x,y,r,0,Math.PI*2);
+  c.strokeStyle="rgba(18,58,109,.28)"; c.lineWidth=1.4; c.stroke();
+}
+
 function drawTramilyScene(c,W,H,t,dur){
   csSky(c,W,H,[[0,"#7ec8ff"],[.45,"#ffd9a0"],[.78,"#ffb38a"],[1,"#ff9a8b"]]);
   var sunY=csLerp(.4,.27,t/dur)*H;
@@ -11948,29 +11978,55 @@ function drawTramilyScene(c,W,H,t,dur){
     c.stroke();
   }
   var s=H/175;
-  /* the walk takes most of the scene, then the three of
-     them stop at the viewpoint and stand a spell while
-     the sun finishes rising and the verse holds */
-  var walkT=Math.min(t,dur-2.5), p=walkT/(dur-2.5);
-  var walking=t<dur-2.5;
-  var stride=walking ? t*5.6 : (dur-2.5)*5.6+(t-(dur-2.5))*2;
-  var rear=csLerp(.13,.45,p)*W, gap=W*.175;
+  /* Revision 79: the WHOLE tramily hikes this ridge — all
+     eight companions in single file behind Hogg Country,
+     each with their real photo in a white-ringed circle
+     riding above their head, like the intro formation.
+     Hogg gets no photo circle, same as the intro. The walk
+     takes the first stretch, then the nine of them stop at
+     the viewpoint and stand a good long spell — time to
+     take in every face, photo and name — while the sun
+     finishes rising and the verse holds. */
+  var holdT=8;
+  var walkT=Math.min(t,dur-holdT), p=walkT/(dur-holdT);
+  var walking=t<dur-holdT;
+  var stride=walking ? t*5.6 : (dur-holdT)*5.6+(t-(dur-holdT))*2;
+  var rear=csLerp(.05,.21,p)*W, gap=W*.088;
   var file=[
-    { def:tramilyDef("lookingglass"), x:rear+gap*2, ph:0 },
-    { def:tramilyDef("cadence"),      x:rear+gap,   ph:2.1 },
-    { def:null,                       x:rear,       ph:4.2 }
+    { def:tramilyDef("lookingglass"), ph:0 },
+    { def:tramilyDef("cadence"),      ph:1.05 },
+    { def:tramilyDef("manzo"),        ph:2.1 },
+    { def:tramilyDef("chris"),        ph:3.15 },
+    { def:tramilyDef("groot"),        ph:4.2 },
+    { def:tramilyDef("croc"),         ph:5.25 },
+    { def:tramilyDef("jelly"),        ph:6.3 },
+    { def:tramilyDef("emily"),        ph:7.35 },
+    { def:null,                       ph:8.4 }
   ];
-  file.forEach(function(m){
-    var feet=ridgeY(m.x)+H*.012;
-    if(m.def){
-      c.save(); c.translate(m.x,feet-18.5*s); c.scale(s,s);
-      drawTramily(c,m.def,{ phase:stride+m.ph, dir:DIRS.right, moving:walking });
+  var spots=file.map(function(m,i){
+    var x=rear+gap*(file.length-1-i);
+    return { m:m, x:x, feet:ridgeY(x)+H*.012, fromRear:file.length-1-i };
+  });
+  /* figures first, then every bubble and name on top, so
+     the labels stay readable where the file crowds */
+  spots.forEach(function(sp){
+    if(sp.m.def){
+      c.save(); c.translate(sp.x,sp.feet-18.5*s); c.scale(s,s);
+      drawTramily(c,sp.m.def,{ phase:stride+sp.m.ph, dir:DIRS.right, moving:walking });
       c.restore();
-      csName(c,m.def.name,m.x,feet-46*s,H);
     } else {
-      csActor(c,drawHiker,m.x,feet,s,
-              { phase:stride+m.ph, dir:DIRS.right, moving:walking });
-      csName(c,"Hogg Country",m.x,feet-46*s,H);
+      csActor(c,drawHiker,sp.x,sp.feet,s,
+              { phase:stride+sp.m.ph, dir:DIRS.right, moving:walking });
+    }
+  });
+  spots.forEach(function(sp){
+    if(sp.m.def){
+      csPhotoBubble(c,sp.m.def.id,sp.x,sp.feet-64*s,7*s);
+      /* name pills stagger in three tiers so nine of them
+         fit the ridge without running into each other */
+      csName(c,sp.m.def.name,sp.x,sp.feet-(78+(sp.fromRear%3)*14)*s,H);
+    } else {
+      csName(c,"Hogg Country",sp.x,sp.feet-46*s,H);
     }
   });
 }
